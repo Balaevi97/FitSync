@@ -1,11 +1,16 @@
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.fitsync.ui.plan.Exercise
+import com.example.fitsync.ui.plan.PlanScreen
+
 @Composable
 fun NavigationGraph(navController: NavHostController) {
-
+    val allExercises = remember { mutableStateListOf<Exercise>() }
     NavHost(
         navController = navController,
         startDestination = Screen.Today.route
@@ -15,7 +20,7 @@ fun NavigationGraph(navController: NavHostController) {
             TodayScreen()
         }
         composable(Screen.Plan.route) {
-            PlanScreen()
+            PlanScreen(allExercises)
         }
         composable(Screen.Weight.route) {
             WeightScreen()
