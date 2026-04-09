@@ -17,14 +17,11 @@ object Strings {
     val statistics: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატ." else "Stats"
 
-
-
-    val fontFamily: FontFamily
-        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
-            FontFamily.Serif
-        } else {
-            FontFamily.Serif
-        }
+    val fontFamily: FontFamily = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+        FontFamily.Serif
+    } else {
+        FontFamily.Serif
+    }
     val getToday: String
         get() {
             val date = Date()
