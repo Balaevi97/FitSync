@@ -170,7 +170,6 @@ fun CalendarDayCell(
 
 @Composable
 fun CalendarNavigationHeader(yearMonth: YearMonth, selectedDate: LocalDate, onDateSelected: (LocalDate) -> Unit) {
-    val currentLocale = Locale.getDefault()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
