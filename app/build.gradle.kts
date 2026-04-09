@@ -11,6 +11,7 @@ android {
     }
 
     defaultConfig {
+        multiDexEnabled = true
         applicationId = "com.example.fitsync"
         minSdk = 34
         targetSdk = 36
@@ -45,6 +46,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.multidex:multidex:2.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -65,8 +67,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    // Room-ისთვის საჭიროა annotation processor
     annotationProcessor(libs.androidx.room.compiler)
-    // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 }
