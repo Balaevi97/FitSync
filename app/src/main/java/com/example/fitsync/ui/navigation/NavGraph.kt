@@ -26,7 +26,7 @@ fun NavigationGraph(navController: NavHostController) {
             WeightScreen()
         }
         composable(Screen.Calendar.route) {
-            CalendarScreen()
+            CalendarScreen(allExercises)
         }
         composable(Screen.Stats.route) {
             StatisticsScreen()

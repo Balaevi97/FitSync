@@ -276,11 +276,6 @@ fun EditExerciseContent(
 
 @Composable
 fun DayPicker(selectedDay: Int, onDaySelected: (Int) -> Unit) {
-    val days = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
-        listOf("ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი")
-    } else {
-        listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    }
 
     LazyRow(
         modifier = Modifier
@@ -288,7 +283,7 @@ fun DayPicker(selectedDay: Int, onDaySelected: (Int) -> Unit) {
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        itemsIndexed(days) { index, day ->
+        itemsIndexed(Strings.dayOfWeek) { index, day ->
             val isSelected = selectedDay == index
 
             Column(
