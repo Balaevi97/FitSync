@@ -55,10 +55,13 @@ object Strings {
     val editWorkout: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის რედაქტირება" else "Edit Workout"
     val reps: String
-        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გამეორება" else "Reps"
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გამეორ." else "Reps"
     val edit: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რედაქტ." else "Edit"
     val emptyList: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სია ცარიელია. დააჭირე + ღილაკს" else "List is empty. Tap + button to add"
+
+    val restDay: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დასვენების დღეა. კარგად ისვენე! 🛋️" else "Rest Day. Enjoy your day! 🛋️"
 
 }

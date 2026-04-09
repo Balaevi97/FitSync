@@ -17,7 +17,7 @@ fun NavigationGraph(navController: NavHostController) {
 
     ) {
         composable(Screen.Today.route) {
-            TodayScreen()
+            TodayScreen(allExercises)
         }
         composable(Screen.Plan.route) {
             PlanScreen(allExercises)
