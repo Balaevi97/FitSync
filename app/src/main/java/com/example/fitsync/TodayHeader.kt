@@ -1,4 +1,4 @@
-package com.example.workouttracker
+package com.example.fitsync
 
 import Strings.getToday
 import androidx.compose.foundation.layout.*

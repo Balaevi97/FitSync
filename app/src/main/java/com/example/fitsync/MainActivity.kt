@@ -33,10 +33,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                }
             }
         }
     }
+}
 
 
 

@@ -33,4 +33,32 @@ object Strings {
             val formatter = SimpleDateFormat("EEE - dd/MM/yyyy", locale)
             return formatter.format(date)
         }
+
+    val workout: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიში" else "Workout"
+    val nutrition: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვება" else "Nutrition"
+
+    val cancel: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გაუქმება" else "Cancel"
+
+    val delete: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წაშლა" else "Delete"
+    val save: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "შენახვა" else "Save"
+    val kg: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კგ" else "Kg"
+    val sets: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მისვლა" else "Sets"
+    val workoutName: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სახელი / კუნთი" else "Workout Name / Muscle Group"
+    val editWorkout: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის რედაქტირება" else "Edit Workout"
+    val reps: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გამეორება" else "Reps"
+    val edit: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რედაქტ." else "Edit"
+    val emptyList: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სია ცარიელია. დააჭირე + ღილაკს" else "List is empty. Tap + button to add"
+
 }
