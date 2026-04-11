@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WorkoutDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWorkoutLog(log: WorkoutLog)
+
+    @Query("SELECT * FROM workout_logs")
+    fun getAllLogs(): Flow<List<WorkoutLog>>
 
     @Query("SELECT * FROM exercise_plan WHERE dayOfWeek = :day")
     fun getPlanForDay(day: Int): Flow<List<ExercisePlan>>

@@ -5,6 +5,7 @@ import com.example.fitsync.data.model.ExercisePlan
 import com.example.fitsync.data.model.WeightEntry
 import com.example.fitsync.data.model.WorkoutLog
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
@@ -19,7 +20,7 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
     }
 
     suspend fun addWeight(weight: Double) {
-        val entry = WeightEntry(date = System.currentTimeMillis(), weight = weight)
+        val entry = WeightEntry(date = LocalDate.now(), weight = weight)
         workoutDao.insertWeight(entry)
     }
     fun getWeightHistory(): Flow<List<WeightEntry>> = workoutDao.getWeightHistory()

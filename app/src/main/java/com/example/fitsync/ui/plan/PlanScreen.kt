@@ -381,3 +381,6 @@ fun DayPlanCard(dayName: String, workoutType: String) {
         }
     }
 }
+
+
+
