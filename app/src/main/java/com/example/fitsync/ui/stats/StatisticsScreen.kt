@@ -17,8 +17,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -111,9 +109,9 @@ fun SectionHeader(title: String) {
 
 @Composable
 fun ChartPlaceholder() {
-    androidx.compose.material3.Card(
+    Card(
         modifier = Modifier.fillMaxWidth().height(200.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {

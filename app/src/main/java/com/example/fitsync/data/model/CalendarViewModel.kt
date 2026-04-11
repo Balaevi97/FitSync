@@ -7,7 +7,6 @@ import com.example.fitsync.data.model.WorkoutLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 class CalendarViewModel(application: Application) : AndroidViewModel(application) {
     private val db = Room.databaseBuilder(
