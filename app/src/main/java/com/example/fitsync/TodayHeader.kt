@@ -5,12 +5,17 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun TodayHeader(
@@ -80,3 +85,15 @@ fun LanguageButton(text: String, isSelected: Boolean, onClick: () -> Unit) {
     }
 }
 
+@Composable
+fun installationDate(): String {
+    val context = LocalContext.current
+    return remember {
+        val info = context.packageManager
+            .getPackageInfo(context.packageName, 0)
+        Instant.ofEpochMilli(info.firstInstallTime)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    }
+}

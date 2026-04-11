@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.fitsync.ui.plan.Exercise
 import com.example.fitsync.ui.plan.PlanScreen
+import com.example.fitsync.ui.weight.WeightScreen
 
 @Composable
 fun NavigationGraph(navController: NavHostController) {

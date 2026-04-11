@@ -19,6 +19,9 @@ object Strings {
     val statistics: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატ." else "Stats"
 
+    val statisticsHeader: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატისტიკა" else "Statistics"
+
     val fontFamily: FontFamily = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
         FontFamily.Serif
     } else {
@@ -83,4 +86,43 @@ object Strings {
     } else {
         listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
     }
+
+    val weightControl: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წონის კონტროლი" else "Weight Control"
+
+    val dynamics: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დინამიკა" else "Dynamics"
+
+    val noData: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მონაცემი არ არის" else "There in not any data"
+
+    val history: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ისტორია" else "History"
+
+    val todayWeight: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღევანდელი წონა" else "Today's Weight"
+
+    val totalWorkouts: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ჯამური ვარჯიში" else "Total Workouts"
+
+    val days: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღე" else "Days"
+
+    val thisWeek: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ამ კვირაში" else "This Week"
+
+    val thisMont: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ამ თვეში" else "This Month"
+
+    val averageWeight: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "საშუალო წონა" else "Average Weights"
+
+    val maxSeries: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მაქს. სერია" else "Max. Series"
+
+    val completion: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "შესრულების %" else "Completion %"
+
+    val startDate: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დაწყ. თარ." else "Start Date"
 }
