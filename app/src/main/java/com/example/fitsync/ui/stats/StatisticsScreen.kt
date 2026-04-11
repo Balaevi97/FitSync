@@ -31,7 +31,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitsync.installationDate
 import com.example.fitsync.ui.weight.AverageWeightCard
 
-
 @Composable
 fun StatisticsScreen() {
     Column(
@@ -49,22 +48,18 @@ fun StatisticsScreen() {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 6 საინფორმაციო ბარათი (Grid)
         StatsGrid()
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // ვარჯიშის სიხშირე (გრაფიკის სექცია)
         SectionHeader(if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის სიხშირე" else "WORKOUT FREQUENCY")
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // გრაფიკის Placeholder
         ChartPlaceholder()
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // მიღწევები
         SectionHeader(if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მიღწევები" else "ACHIEVEMENTS")
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -79,13 +74,13 @@ fun StatisticsScreen() {
             style = MaterialTheme.typography.bodyMedium
         )
 
-        Spacer(modifier = Modifier.height(100.dp)) // ქვედა მენიუსთვის ადგილი
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }
 
 @Composable
 fun StatsGrid(viewModel: WeightViewModel = viewModel()) {
-    val history by viewModel.weightHistory.collectAsState(initial = emptyList())
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,14 +111,12 @@ fun SectionHeader(title: String) {
 
 @Composable
 fun ChartPlaceholder() {
-    // აქ მოდის ის დიდი ბარათი, სადაც გრაფიკი იქნება
     androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth().height(200.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            // გრაფიკის ხაზების იმიტაცია (placeholder)
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween

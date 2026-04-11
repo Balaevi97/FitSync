@@ -13,7 +13,8 @@ class WeightViewModel(application: Application) : AndroidViewModel(application) 
     private val db = Room.databaseBuilder(
         application,
         AppDatabase::class.java, "fitsync-db"
-    ).build()
+    ).fallbackToDestructiveMigration(false)
+        .build()
     private val dao = db.weightDao()
     val weightHistory: Flow<List<WeightEntry>> = dao.getAllWeights()
     fun saveWeight(weight: Double) {
