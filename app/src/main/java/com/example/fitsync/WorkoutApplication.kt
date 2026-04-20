@@ -8,7 +8,7 @@ import com.example.fitsync.data.repository.WorkoutRepository
 class WorkoutApplication : Application() {
     val database by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "workout_db")
-            .fallbackToDestructiveMigration(false)
+            .fallbackToDestructiveMigration()
             .build()
     }
 

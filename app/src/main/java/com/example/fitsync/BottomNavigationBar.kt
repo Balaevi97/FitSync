@@ -13,7 +13,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
-    val items = listOf(Screen.Today, Screen.Plan, Screen.Calendar, Screen.Weight, Screen.Stats)
+    val items = listOf(Screen.Today, Screen.Plan, Screen.Calendar, Screen.Weight, Screen.Stats, Screen.Catalog)
 
     NavigationBar(
         containerColor = Color(0xFF0F0F0F),

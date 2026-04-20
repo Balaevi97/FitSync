@@ -17,4 +17,8 @@ sealed class Screen(val route: String, val icon: Int) {
     object Stats : Screen("stats", R.drawable.ic_stats){
         override val label: String get() = Strings.statistics
     }
+    object Catalog : Screen("catalog", R.drawable.ic_catalog) {
+        override val label: String get() = Strings.catalog
+    }
+
 }

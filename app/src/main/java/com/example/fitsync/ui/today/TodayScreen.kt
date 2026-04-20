@@ -23,10 +23,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
-import com.example.fitsync.ui.plan.Exercise
+import com.example.fitsync.data.model.WorkoutEntry
 
 @Composable
-fun TodayScreen(allExercises: List<Exercise>) {
+fun TodayScreen(allExercises: List<WorkoutEntry>) {
     val todayIndex = (LocalDate.now().dayOfWeek.value - 1)
 
     val todayExercises = allExercises.filter { it.dayIndex == todayIndex }
@@ -66,7 +66,7 @@ fun TodayScreen(allExercises: List<Exercise>) {
 }
 
 @Composable
-fun TodayExerciseItem(exercise: Exercise) {
+fun TodayExerciseItem(exercise: WorkoutEntry) {
     var isChecked by remember { mutableStateOf(false) }
 
     Surface(
@@ -100,7 +100,7 @@ fun TodayExerciseItem(exercise: Exercise) {
 
                 Column {
                     Text(
-                        text = exercise.name,
+                        text = exercise.exerciseName,
                         color = if (isChecked) Color.Gray else Color.White,
                         fontWeight = FontWeight.Bold,
                         style = if (isChecked) MaterialTheme.typography.bodyLarge.copy(
@@ -108,7 +108,7 @@ fun TodayExerciseItem(exercise: Exercise) {
                         ) else MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "${exercise.sets} x ${exercise.reps} • ${exercise.muscleGroup}",
+                        text = "${exercise.actualSets} x ${exercise.actualReps} • ${exercise.muscleGroup}",
                         color = Color.Gray,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -116,7 +116,7 @@ fun TodayExerciseItem(exercise: Exercise) {
             }
 
             Text(
-                text = "${exercise.sets} " + Strings.sets + " • ${exercise.reps} " + Strings.reps + "  ${exercise.weight} " + Strings.kg,
+                text = "${exercise.actualSets} " + Strings.sets + " • ${exercise.actualReps} " + Strings.reps + "  ${exercise.actualWeight} " + Strings.kg,
                 color = if (isChecked) Color.Gray else Color(0xFFD4FF33),
                 fontWeight = FontWeight.ExtraBold
             )

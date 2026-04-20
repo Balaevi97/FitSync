@@ -47,7 +47,6 @@ fun TodayHeader(
             )
         }
 
-        // ენის გადამრთველი
         Surface(
             shape = RoundedCornerShape(100.dp),
             color = Color(0xFF1A1A1A)

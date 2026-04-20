@@ -18,6 +18,11 @@ object Strings {
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წონა" else "Weight"
     val statistics: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატ." else "Stats"
+    val catalog: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კატალ." else "Catalog"
+
+    val catalogHead: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კატალოგი" else "Catalog"
 
     val statisticsHeader: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატისტიკა" else "Statistics"
@@ -59,6 +64,8 @@ object Strings {
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სახელი / კუნთი" else "Workout Name / Muscle Group"
     val editWorkout: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის რედაქტირება" else "Edit Workout"
+    val addWorkout: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის დამატება" else "Add Workout"
     val reps: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გამეორ." else "Reps"
     val edit: String
@@ -125,4 +132,73 @@ object Strings {
 
     val startDate: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დაწყ. თარ." else "Start Date"
+
+    val piece: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ც." else "P."
+
+    val gr: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გრ." else "gr."
+
+    val grams: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გრამი" else "Grams"
+
+    val nutritionAdd: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "პროდუქტის დამატება" else "Add Nutrition"
+    val nutritionEdit: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "პროდუქტის რედაქტირება" else "Edit Nutrition"
+
+    val nutritionProductName: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "პროდუქტის სახელი" else "Product Name"
+
+    val quantity: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რაოდ." else "Quantity"
+
+    val protein: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცილა" else "Protein"
+
+    val fat: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცხიმი" else "Fat"
+
+    val carbs: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნახშ." else "Carbs"
+
+    val todayMenu: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღევანდელი მენიუ" else "Today's Menu"
+
+    val nameError: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სავალდებულოა" else "Required"
+
+    val approve: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დადასტურება" else "Approve"
+
+    val areTouSure: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების გაუქმება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
+
+    val close: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დახურვა" else "Close"
+
+    val add: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დამატება" else "Add"
+
+    val edits: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რედაქტირება" else "Edit"
+
+    val name: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დასახელება" else "Name"
+
+    val addImage: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ფოტოს დამატება" else "Add Image"
+
+    val required: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სავალდებულოა" else "Required"
+
+    val eatingTime: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვების დრო" else "Eating Time"
+
+    val timeOfDay: List<String>
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+            listOf("საუზმე", "სადილი", "სამხარი","ვახშამი")
+        } else {
+            listOf("Breakfast", "Lunch", "Afternoon Snack", "Dinner")
+        }
 }
