@@ -30,10 +30,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
-import com.example.fitsync.ui.plan.Exercise
+import com.example.fitsync.data.model.WorkoutEntry
 
 @Composable
-fun CalendarScreen(allExercises: List<Exercise>) {
+fun CalendarScreen(allExercises: List<WorkoutEntry>) {
     var isMonthView by remember { mutableStateOf(true) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
@@ -272,7 +272,7 @@ fun CalendarViewSwitcher(isMonthView: Boolean, onViewChange: (Boolean) -> Unit) 
 }
 
 @Composable
-fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<Exercise>) {
+fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutEntry>) {
     val dayOfWeekIndex = (selectedDate.dayOfWeek.value - 1)
 
     val exercisesForDay = allExercises.filter { it.dayIndex == dayOfWeekIndex }
@@ -322,12 +322,12 @@ fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<Exercise>) {
                 exercisesForDay.forEach { exercise ->
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
                         Text(
-                            text = "${exercise.name} / ${exercise.muscleGroup}",
+                            text = "${exercise.exerciseName} / ${exercise.muscleGroup}",
                             color = Color.White,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = Strings.planned + ": ${exercise.sets} x ${exercise.reps}  •  ${exercise.weight}" + Strings.kg,
+                            text = Strings.planned + ": ${exercise.exerciseName} x ${exercise.actualReps}  •  ${exercise.actualWeight}" + Strings.kg,
                             color = Color.Gray,
                             fontSize = 12.sp
                         )
