@@ -50,10 +50,25 @@ class NutritionViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun saveFoodName(existing: FoodList?, name: String, uri: String?) {
+    fun saveFoodName(
+        existing: FoodList?, name: String, uri: String?,
+        protein: Double = 0.0, carbs: Double = 0.0,
+        fat: Double = 0.0, weight: Double, quantity: Int, calories: Double
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val entry =
-                existing?.copy(name = name, imageUri = uri) ?: FoodList(name = name, imageUri = uri)
+            val entry = (existing ?: FoodList(name = name)).copy(
+                name = name,
+                imageUri = uri,
+                protein = protein,
+                carbs = carbs,
+                fat = fat,
+                weight = weight,
+                quantity = quantity,
+                totalCalories = calories,
+                caloriesForProtein = protein * 4,
+                caloriesForFat = fat * 9,
+                caloriesForCarbs = carbs * 4
+            )
             foodDao.insertFoodName(entry)
         }
     }

@@ -11,7 +11,7 @@ import com.example.fitsync.data.model.WeightEntry
 
 @Database(
     entities = [ExercisePlan::class, WorkoutEntry::class, WeightEntry::class, FoodEntry::class, WorkoutList::class, FoodList::class],
-    version = 9,
+    version = 12,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
