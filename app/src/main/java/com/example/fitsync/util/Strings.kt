@@ -201,4 +201,7 @@ object Strings {
         } else {
             listOf("Breakfast", "Lunch", "Afternoon Snack", "Dinner")
         }
+
+    val calories: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კკალ" else "kcal"
 }
