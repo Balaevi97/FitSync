@@ -12,8 +12,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAPhoto
@@ -21,7 +24,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,11 +38,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.fitsync.TodayHeader
-import kotlinx.coroutines.delay
 
 @Composable
 fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
@@ -74,13 +76,16 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                 subtitle = Strings.getToday
             )
 
-            PlanTabSwitcher(selectedTab = selectedTab, onTabSelected = { selectedTab = it })
+            PlanTabSwitcher(selectedTab = selectedTab,
+                            onTabSelected = { selectedTab = it
+                                            itemToEdit = null}
+            )
 
             Spacer(modifier = Modifier.height(10.dp))
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val currentList = if (selectedTab == 0) workoutNames else foodNames
-                items(currentList) { item ->
+                items(currentList, key = { it.hashCode() }) { item ->
                     val foodItem = item as? FoodList
                     val workoutItem = item as? WorkoutList
 
@@ -90,8 +95,9 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                         protein = foodItem?.protein ?: 0.0,
                         carbs = foodItem?.carbs ?: 0.0,
                         fat = foodItem?.fat ?: 0.0,
-                        weight = foodItem?.weight ?: 0.0,      // გადაეცი წონა
-                        quantity = foodItem?.quantity ?: 0,  // გადაეცი რაოდენობა
+                        weight = foodItem?.weight ?: 0.0,
+                        quantity = foodItem?.quantity ?: 0,
+                        isFood = selectedTab == 1,
                         onEdit = {
                             itemToEdit = item
                             showEditDialog = true
@@ -112,7 +118,8 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
             CatalogEditDialog(
                 existingItem = itemToEdit,
                 selectedTab = selectedTab,
-                onDismiss = { showEditDialog = false },
+                onDismiss = { showEditDialog = false
+                            itemToEdit = null},
                 onSave = { name, uri, protein, carbs, fat, weight, quantity ->
                     val cal = protein * 4 + carbs * 4 + fat * 9
                     if (selectedTab == 0) {
@@ -125,6 +132,7 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                         )
                     }
                     showEditDialog = false
+                    itemToEdit = null
                 }
             )
         }
@@ -189,7 +197,7 @@ fun PlanTabSwitcher(selectedTab: Int, onTabSelected: (Int) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .background(Color(0xFF1A1A1A), RoundedCornerShape(12.dp))
+            .background(Color(0xFF1A1A1A), RoundedCornerShape(100.dp))
             .padding(4.dp)
     ) {
         val tabs = listOf(Strings.workout, Strings.nutrition)
@@ -201,7 +209,7 @@ fun PlanTabSwitcher(selectedTab: Int, onTabSelected: (Int) -> Unit) {
                     .fillMaxHeight()
                     .background(
                         if (isSelected) Color(0xFFD4FF33) else Color.Transparent,
-                        RoundedCornerShape(8.dp)
+                        RoundedCornerShape(100.dp)
                     )
                     .clickable { onTabSelected(index) },
                 contentAlignment = Alignment.Center
@@ -210,7 +218,8 @@ fun PlanTabSwitcher(selectedTab: Int, onTabSelected: (Int) -> Unit) {
                     text = title,
                     color = if (isSelected) Color.Black else Color.Gray,
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = Strings.fontFamily
                 )
             }
         }
@@ -227,41 +236,38 @@ fun CatalogItemCard(
     fat: Double = 0.0,
     weight: Double = 0.0,
     quantity: Int = 0,
+    isFood: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onImageClick: () -> Unit
 ) {
     val calories = protein * 4 + carbs * 4 + fat * 9
 
-    // 1. გამოიყენე confirmValueChange უკან დასაბრუნებლად (Snap-back)
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             when (value) {
                 SwipeToDismissBoxValue.StartToEnd -> {
                     onEdit()
-                    false // false ნიშნავს: "ნუ გააქრობ ბარათს, დააბრუნე საწყის პოზიციაზე"
+                    false
                 }
                 SwipeToDismissBoxValue.EndToStart -> {
                     onDelete()
-                    false // false ნიშნავს: "ნუ გააქრობ ბარათს, დააბრუნე საწყის პოზიციაზე"
+                    false
                 }
                 else -> false
             }
         }
     )
 
-    // LaunchedEffect აღარ გვჭირდება reset-ისთვის, რადგან confirmValueChange = false ამას აკეთებს
-
     SwipeToDismissBox(
         state = dismissState,
-        // ჩავრთოთ ორივე მხარეს გასრიალება
         enableDismissFromStartToEnd = true,
         enableDismissFromEndToStart = true,
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> Color(0xFFD4FF33) // რედაქტირება
-                SwipeToDismissBoxValue.EndToStart -> Color.Red // წაშლა
+                SwipeToDismissBoxValue.StartToEnd -> Color(0xFFD4FF33)
+                SwipeToDismissBoxValue.EndToStart -> Color.Red
                 else -> Color.Transparent
             }
 
@@ -299,6 +305,7 @@ fun CatalogItemCard(
                     weight = weight,
                     quantity = quantity,
                     calories = calories,
+                    isFood = isFood,
                     onImageClick = onImageClick
                 )
             }
@@ -316,17 +323,13 @@ fun CatalogItemContent(
     weight: Double,
     quantity: Int,
     calories: Double,
+    isFood: Boolean,
     onImageClick: () -> Unit
 ) {
-    // Box გვეხმარება ელემენტების კუთხეებში განთავსებაში
-    Box(modifier = Modifier.fillMaxWidth()) {
-
-        // 1. ძირითადი კონტენტი (ფოტო, სახელი, გაზომვები)
-        Column(modifier = Modifier.padding(bottom = 12.dp)) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+    Box(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // ფოტო
                 Box(
                     modifier = Modifier
                         .size(50.dp)
@@ -346,55 +349,62 @@ fun CatalogItemContent(
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Text(
-                    text = name,
-                    color = Color.White,
-                    modifier = Modifier.weight(1f).padding(end = 110.dp), // ადგილი მაკროებისთვის
-                    fontWeight = FontWeight.Bold
-                )
+                // სახელი და გაზომვები (pcs/g)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+
+                    if (isFood) {
+                        val measurementText = buildString {
+                            if (quantity > 0) append("$quantity " + Strings.pcs)
+                            if (weight > 0 && quantity > 0) append(" | ")
+                            if (weight > 0) append("${formatValue(weight)} " + Strings.gr)
+                        }
+                        if (measurementText.isNotEmpty()) {
+                            Text(text = measurementText, color = Color.Gray, fontSize = 13.sp)
+                        }
+                    }
+                }
+
+                // მაკროები (P, F, C) - მხოლოდ კვებისთვის
+                if (isFood) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MacroMiniInfo(Strings.protein, protein, Color(0xFFD4FF33))
+                        MacroMiniInfo(Strings.fat, fat, Color.Magenta)
+                        MacroMiniInfo(Strings.carbs, carbs, Color.Cyan)
+                    }
+                }
             }
 
-            val measurementText = buildString {
-                if (quantity > 0) append("$quantity pcs")
-                if (weight > 0 && quantity > 0) append(" | ")
-                if (weight > 0) append("${weight.toInt()} g")
+            // ჯამური კალორიების სექცია - ბრუნდება ქვედა ხაზზე
+            if (isFood && calories > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = Strings.foodToTalCalories,
+                        fontFamily = Strings.fontFamily,
+                        color = Color(0xFFD4FF33),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${formatValue(calories)} ${Strings.calories}",
+                        color = Color(0xFFD4FF33),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
-
-            if (measurementText.isNotEmpty()) {
-                Text(
-                    text = measurementText,
-                    color = Color.Gray,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(start = 74.dp)
-                )
-            }
-        }
-
-        // 2. მაკროები (P, F, C) - ზედა მარჯვენა კუთხე
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 16.dp, end = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (protein > 0) MacroMiniInfo("P", protein, Color(0xFFD4FF33))
-            if (fat > 0) MacroMiniInfo("F", fat, Color.Magenta)
-            if (carbs > 0) MacroMiniInfo("C", carbs, Color.Cyan)
-        }
-
-        // 3. კალორიები - ქვედა მარჯვენა კუთხე
-        if (calories > 0) {
-            Text(
-                text = "${calories.toInt()} kcal",
-                color = Color.White,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(bottom = 12.dp, end = 12.dp)
-            )
         }
     }
+}
+
+fun formatValue(value: Double): String {
+    return if (value == value.toLong().toDouble()) value.toLong().toString()
+    else "%.2f".format(value).trimEnd('0').trimEnd('.')
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -405,14 +415,29 @@ fun CatalogEditDialog(
     onDismiss: () -> Unit,
     onSave: (String, String?, Double, Double, Double, Double, Double) -> Unit
 ) {
-    // მონაცემების ინიციალიზაცია
-    var name by remember { mutableStateOf(if (existingItem is FoodList) existingItem.name else (existingItem as? WorkoutList)?.name ?: "") }
-    var protein by remember { mutableStateOf(if (existingItem is FoodList) existingItem.protein.toString() else "") }
-    var carbs by remember { mutableStateOf(if (existingItem is FoodList) existingItem.carbs.toString() else "") }
-    var fat by remember { mutableStateOf(if (existingItem is FoodList) existingItem.fat.toString() else "") }
-    var weight by remember { mutableStateOf(if (existingItem is FoodList) existingItem.weight.toString() else "") }
-    var quantity by remember { mutableStateOf(if (existingItem is FoodList) existingItem.quantity.toString() else "") }
-    var selectedImageUri by remember { mutableStateOf(if (existingItem is FoodList) existingItem.imageUri else (existingItem as? WorkoutList)?.imageUri) }
+    // remember(existingItem) უზრუნველყოფს, რომ ყოველ სხვადასხვა აითემზე დაჭერისას
+    // სტეიტი ხელახლა დაინიციალიზდეს და ძველი მონაცემები არ დარჩეს
+    var name by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.name else (existingItem as? WorkoutList)?.name ?: "")
+    }
+    var protein by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.protein.toString() else "")
+    }
+    var carbs by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.carbs.toString() else "")
+    }
+    var fat by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.fat.toString() else "")
+    }
+    var weight by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.weight.toString() else "")
+    }
+    var quantity by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.quantity.toString() else "")
+    }
+    var selectedImageUri by remember(existingItem) {
+        mutableStateOf(if (existingItem is FoodList) existingItem.imageUri else (existingItem as? WorkoutList)?.imageUri)
+    }
 
     var nameError by remember { mutableStateOf(false) }
     var macroError by remember { mutableStateOf(false) }
@@ -423,16 +448,19 @@ fun CatalogEditDialog(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             uri?.let {
-                context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (e: Exception) { e.printStackTrace() }
                 selectedImageUri = it.toString()
             }
         }
     )
 
-    // სათაურის ლოგიკა
-    val dialogTitle = when (selectedTab) {
-        0 -> if (existingItem == null) Strings.addWorkout else Strings.editWorkout
-        else -> if (existingItem == null) Strings.nutritionAdd else Strings.nutritionEdit
+    // სათაურის ლოგიკა ტაბის მიხედვით
+    val dialogTitle = if (selectedTab == 0) {
+        if (existingItem == null) Strings.addWorkout else Strings.editWorkout
+    } else {
+        if (existingItem == null) Strings.nutritionAdd else Strings.nutritionEdit
     }
 
     AlertDialog(
@@ -442,85 +470,105 @@ fun CatalogEditDialog(
             Text(
                 text = dialogTitle,
                 color = Color.White,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 // ფოტოს ატვირთვა
                 Box(
                     modifier = Modifier
-                        .size(80.dp)
+                        .size(250.dp, 150.dp)
                         .align(Alignment.CenterHorizontally)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.DarkGray)
-                        .clickable { photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        .clickable {
+                            photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     if (selectedImageUri != null) {
-                        AsyncImage(model = selectedImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        AsyncImage(
+                            model = selectedImageUri,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
                     } else {
                         Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White)
                     }
                 }
 
-                // სახელი
+                // სახელის ველი
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; nameError = false },
                     label = { Text("${Strings.name} *") },
                     isError = nameError,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedLabelColor = Color(0xFFD4FF33),
+                        unfocusedLabelColor = Color.Gray
+                    )
                 )
 
+                // დამატებითი ველები მხოლოდ კვების ტაბისთვის
                 if (selectedTab == 1) {
-                    // წონა და რაოდენობა
-                    Text("მიუთითეთ ერთ-ერთი მაინც *", color = if (measurementError) Color.Red else Color.Gray, fontSize = 12.sp)
+                    Text(
+                        text = Strings.selectNecessary,
+                        color = if (measurementError) Color.Red else Color.Gray,
+                        fontSize = 12.sp
+                    )
+
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = weight,
                             onValueChange = { weight = it; measurementError = false },
-                            label = { Text(Strings.grams) },
+                            label = { Text(Strings.grams, fontSize = 11.sp) },
                             isError = measurementError,
                             modifier = Modifier.weight(1f),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                         )
                         OutlinedTextField(
                             value = quantity,
                             onValueChange = { quantity = it; measurementError = false },
-                            label = { Text(Strings.quantity) },
+                            label = { Text(Strings.quantity, fontSize = 11.sp) },
                             isError = measurementError,
                             modifier = Modifier.weight(1f),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                         )
                     }
 
-                    // მაკროები - აქ განვაახლეთ ლოგიკა
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = protein,
                             onValueChange = { protein = it; macroError = false },
-                            label = { Text("P*", fontSize = 10.sp) },
+                            label = { Text("P *", fontSize = 11.sp) },
                             isError = macroError,
                             modifier = Modifier.weight(1f),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
-                        )
-                        OutlinedTextField(
-                            value = carbs,
-                            onValueChange = { carbs = it; macroError = false },
-                            label = { Text("C*", fontSize = 10.sp) },
-                            isError = macroError,
-                            modifier = Modifier.weight(1f),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                         )
                         OutlinedTextField(
                             value = fat,
                             onValueChange = { fat = it; macroError = false },
-                            label = { Text("F*", fontSize = 10.sp) },
+                            label = { Text("F *", fontSize = 11.sp) },
                             isError = macroError,
                             modifier = Modifier.weight(1f),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        )
+                        OutlinedTextField(
+                            value = carbs,
+                            onValueChange = { carbs = it; macroError = false },
+                            label = { Text("C *", fontSize = 11.sp) },
+                            isError = macroError,
+                            modifier = Modifier.weight(1f),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                         )
                     }
                 }
@@ -529,11 +577,11 @@ fun CatalogEditDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val p = protein.toDoubleOrNull() ?: 0.0
-                    val c = carbs.toDoubleOrNull() ?: 0.0
-                    val f = fat.toDoubleOrNull() ?: 0.0
-                    val w = weight.toDoubleOrNull() ?: 0.0
-                    val q = quantity.toDoubleOrNull() ?: 0.0
+                    val p = protein.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val c = carbs.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val f = fat.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val w = weight.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val q = quantity.replace(",", ".").toDoubleOrNull() ?: 0.0
 
                     nameError = name.isBlank()
                     if (selectedTab == 1) {
@@ -547,7 +595,12 @@ fun CatalogEditDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33))
             ) {
-                Text(Strings.save, color = Color.Black)
+                Text(Strings.save, color = Color.Black, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(Strings.cancel, color = Color.Gray)
             }
         }
     )
@@ -557,6 +610,6 @@ fun CatalogEditDialog(
 fun MacroMiniInfo(label: String, value: Double, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Text("${value.toInt()}", color = Color.White, fontSize = 12.sp)
+        Text("%.2f".format(value), color = Color.White, fontSize = 12.sp)
     }
 }
