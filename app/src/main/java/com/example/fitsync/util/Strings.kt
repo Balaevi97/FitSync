@@ -49,6 +49,9 @@ object Strings {
     val nutrition: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვება" else "Nutrition"
 
+    val BMR_TEF_TDEE: String
+        get() = "BMR/TEF/TDEE"
+
     val cancel: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გაუქმება" else "Cancel"
 
@@ -204,4 +207,14 @@ object Strings {
 
     val calories: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კკალ" else "kcal"
+
+    val selectNecessary: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მიუთითეთ ერთ-ერთი მაინც *" else "Please select at least one"
+
+    val foodToTalCalories: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "საკვების ჯამური კალორიები" else "Food Total Calories"
+
+    val pcs: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცალი" else "pcs"
+
 }
