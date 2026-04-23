@@ -4,6 +4,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.fitsync.data.model.WeightEntry
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 @Dao
 interface WeightDao {
@@ -12,4 +13,7 @@ interface WeightDao {
 
     @Query("SELECT * FROM weight_history ORDER BY date DESC")
     fun getAllWeights(): Flow<List<WeightEntry>>
+
+    @Query("SELECT * FROM weight_history WHERE date = :date LIMIT 1")
+    suspend fun getForDate(date: LocalDate): WeightEntry?
 }

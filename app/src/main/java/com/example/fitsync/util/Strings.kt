@@ -82,6 +82,9 @@ object Strings {
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "თვე" else "Month"
     val week: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა" else "Week"
+
+    val day: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღე" else "Day"
     val plannedExercises: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ამ დღეს ვარჯიში არ გაქვს დაგეგმილი" else "There are no exercises planned for this day"
     val planned: String
@@ -217,4 +220,21 @@ object Strings {
     val pcs: String
         get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცალი" else "pcs"
 
+    val tdeeWorkout: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "TDEE (ვარჯიში)" else "TDEE (Workout)"
+
+    val tdeeRest: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "TDEE (დასვენება)" else "TDEE (Rest Day)"
+
+    val TDEE: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღიური ენერგიის ჯამური დანახარჯი" else "TDEE (Total Daily Energy Expenditure)"
+
+    val age: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ასაკი (წელი)" else "Age (Year)"
+
+    val height: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სიმაღლე (სმ)" else "Height (cm)"
+
+    val achievementsLog: String
+        get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშებს ჩაწერ, მიღწევები გაიხსნება!" else "Log workouts to unlock achievements!"
 }

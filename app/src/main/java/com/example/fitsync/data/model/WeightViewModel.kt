@@ -19,8 +19,13 @@ class WeightViewModel(application: Application) : AndroidViewModel(application) 
     val weightHistory: Flow<List<WeightEntry>> = dao.getAllWeights()
     fun saveWeight(weight: Double) {
         viewModelScope.launch(Dispatchers.IO) {
-            val newEntry = WeightEntry(weight = weight, date = LocalDate.now())
-            dao.insertWeight(newEntry)
+            val today = LocalDate.now()
+            val existing = dao.getForDate(today)  // ← შეამოწმე არსებობს თუ არა
+            if (existing != null) {
+                dao.insertWeight(existing.copy(weight = weight))  // ← განაახლე
+            } else {
+                dao.insertWeight(WeightEntry(date = today, weight = weight))  // ← ახალი
+            }
         }
     }
 }

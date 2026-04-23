@@ -42,7 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.example.fitsync.TodayHeader
+import com.example.fitsync.Header
 
 @Composable
 fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
@@ -70,8 +70,13 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
         }
     ) { padding ->
 
-        Column(modifier = Modifier.padding(horizontal = 8.dp)) {
-            TodayHeader(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(0.dp)
+                .padding(horizontal = 5.dp)
+        ) {
+            Header(
                 title = Strings.catalogHead,
                 subtitle = Strings.getToday
             )
@@ -81,9 +86,10 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                                             itemToEdit = null}
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(top = 10.dp, bottom = 80.dp)
+            ) {
                 val currentList = if (selectedTab == 0) workoutNames else foodNames
                 items(currentList, key = { it.hashCode() }) { item ->
                     val foodItem = item as? FoodList

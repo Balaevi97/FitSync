@@ -36,7 +36,7 @@
     import androidx.compose.ui.text.withStyle
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
-    import com.example.fitsync.TodayHeader
+    import com.example.fitsync.Header
     import com.example.fitsync.data.model.WorkoutEntry
     import kotlin.text.isBlank
     import kotlin.text.toDoubleOrNull
@@ -59,8 +59,9 @@
 
         Scaffold(
             containerColor = Color.Black,
-            floatingActionButton = {    Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            floatingActionButton = {
+                Column(
+                verticalArrangement = Arrangement.spacedBy(5.dp),
                 horizontalAlignment = Alignment.End
             ) {
                 FloatingActionButton(
@@ -82,14 +83,19 @@
             }
             }
         ) { padding ->
-            Column(modifier = Modifier.padding(horizontal = 8.dp)) {
-                TodayHeader(
+            Column(modifier = Modifier.padding(horizontal = 5.dp)) {
+
+                Header(
                     title = Strings.plan,
                     subtitle = Strings.getToday
                 )
 
                 PlanTabSwitcher(selectedTab = selectedTab, onTabSelected = { selectedTab = it })
-
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
                 if (selectedTab == 0) {
 
                     PlanContent(
@@ -135,7 +141,8 @@
                         onSave = {
                             if (editingExercise!!.Id == 0L) {
                                 val newEx = editingExercise!!.copy(
-                                    Id = (System.currentTimeMillis() % Int.MAX_VALUE).toInt().toLong()
+                                    Id = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+                                        .toLong()
                                 )
                                 exercises.add(newEx)
                             } else {
@@ -183,7 +190,7 @@
                     )
                 }
             }
-
+        }
         }
     }
 

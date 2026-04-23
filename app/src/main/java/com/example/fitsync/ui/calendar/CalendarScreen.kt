@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import com.example.fitsync.TodayHeader
+import com.example.fitsync.Header
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -41,28 +41,32 @@ fun CalendarScreen(allExercises: List<WorkoutEntry>) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 5.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        TodayHeader(title = Strings.calendarHeader, subtitle = "")
-
-        Spacer(modifier = Modifier.height(16.dp))
+        Header(title = Strings.calendarHeader, subtitle = Strings.getToday)
 
         CalendarViewSwitcher(isMonthView) { isMonthView = it }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        if (isMonthView) {
-            MonthCalendarView(selectedDate, onDateSelected = { selectedDate = it })
-        } else {
-            WeekCalendarView(selectedDate, onDateSelected = { selectedDate = it })
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            if (isMonthView) {
+                MonthCalendarView(selectedDate, onDateSelected = { selectedDate = it })
+            } else {
+                WeekCalendarView(selectedDate, onDateSelected = { selectedDate = it })
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            WorkoutSummaryCard(selectedDate = selectedDate, allExercises = allExercises)
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        WorkoutSummaryCard(selectedDate = selectedDate, allExercises = allExercises)
-
-        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 @Composable
