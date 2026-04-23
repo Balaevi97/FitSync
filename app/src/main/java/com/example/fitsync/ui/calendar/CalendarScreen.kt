@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import com.example.fitsync.data.model.WorkoutEntry
+import com.example.fitsync.util.Strings
 
 @Composable
 fun CalendarScreen(allExercises: List<WorkoutEntry>) {

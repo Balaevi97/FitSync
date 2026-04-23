@@ -1,4 +1,5 @@
 import com.example.fitsync.R
+import com.example.fitsync.util.Strings
 
 sealed class Screen(val route: String, val icon: Int) {
     abstract val label: String

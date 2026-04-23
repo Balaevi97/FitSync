@@ -55,10 +55,9 @@
     import androidx.lifecycle.viewmodel.compose.viewModel
     import com.example.fitsync.Header
     import com.example.fitsync.data.model.WeightEntry
-    import java.text.SimpleDateFormat
+    import com.example.fitsync.util.Strings
     import java.time.LocalDate
     import java.time.format.DateTimeFormatter
-    import java.util.Locale
 
     @Composable
     fun WeightScreen(viewModel: WeightViewModel = viewModel()) {

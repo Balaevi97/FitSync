@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import com.example.fitsync.data.model.WorkoutEntry
+import com.example.fitsync.util.Strings
 
 @Composable
 fun TodayScreen(allExercises: List<WorkoutEntry>) {

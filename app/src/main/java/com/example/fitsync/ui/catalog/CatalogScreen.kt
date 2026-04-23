@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.fitsync.Header
+import com.example.fitsync.util.Strings
 
 @Composable
 fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitsync.installationDate
 import com.example.fitsync.ui.weight.AverageWeightCard
+import com.example.fitsync.util.Strings
 
 @Composable
 fun StatisticsScreen() {

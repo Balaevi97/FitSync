@@ -38,6 +38,7 @@
     import androidx.lifecycle.viewmodel.compose.viewModel
     import com.example.fitsync.Header
     import com.example.fitsync.data.model.WorkoutEntry
+    import com.example.fitsync.util.Strings
     import kotlin.text.isBlank
     import kotlin.text.toDoubleOrNull
 
@@ -225,50 +226,6 @@
                     items(filteredItems.size) { index ->
                         val item = filteredItems[index]
                         itemContent(item) { onEditClick(item) }
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun WorkoutPlanContent(exercises: List<WorkoutEntry>, selectedDay: Int, onDayChange: (Int) -> Unit, onEditClick: (WorkoutEntry) -> Unit) {
-
-        val filteredExercises = exercises.filter { it.dayIndex == selectedDay }
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            DayPicker(selectedDay = selectedDay, onDaySelected = { onDayChange(it) })
-
-            if (filteredExercises.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(Strings.emptyList, color = Color.Gray)
-                }
-            } else {
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(filteredExercises.size) { index ->
-                        ExerciseItem(exercise = filteredExercises[index], onEditClick = { onEditClick(filteredExercises[index]) })
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun NutritionPlanContent(nutrition: List<FoodEntry>, selectedDay: Int,  onDayChange: (Int) -> Unit, onEditClick: (FoodEntry) -> Unit) {
-
-        val filteredFood = nutrition.filter { it.dayIndex == selectedDay }
-
-        Column(modifier = Modifier.fillMaxSize()) {
-            DayPicker(selectedDay = selectedDay, onDaySelected = { onDayChange(it) })
-
-            if (filteredFood.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(Strings.emptyList, color = Color.Gray)
-                }
-            } else {
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(filteredFood.size) { index ->
-                        FoodItemItem(food = filteredFood[index], onEdit = { onEditClick(filteredFood[index]) })
                     }
                 }
             }
