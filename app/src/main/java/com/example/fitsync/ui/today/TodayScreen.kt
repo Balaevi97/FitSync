@@ -8,7 +8,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
-import com.example.fitsync.TodayHeader
+import com.example.fitsync.Header
 
 import java.time.LocalDate
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import com.example.fitsync.data.model.WorkoutEntry
+import com.example.fitsync.util.Strings
 
 @Composable
 fun TodayScreen(allExercises: List<WorkoutEntry>) {
@@ -35,14 +36,12 @@ fun TodayScreen(allExercises: List<WorkoutEntry>) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 5.dp)
     ) {
-        TodayHeader(
+        Header(
             title = Strings.appTitle,
             subtitle = Strings.getToday
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         if (todayExercises.isEmpty()) {
             Box(

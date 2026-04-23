@@ -23,11 +23,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.fitsync.TodayHeader
+import com.example.fitsync.Header
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitsync.installationDate
 import com.example.fitsync.ui.weight.AverageWeightCard
+import com.example.fitsync.util.Strings
 
 @Composable
 fun StatisticsScreen() {
@@ -35,17 +36,20 @@ fun StatisticsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 5.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        
-        TodayHeader(
+
+        Header(
             title = Strings.statisticsHeader,
             subtitle = Strings.getToday
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
         StatsGrid()
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -63,9 +67,7 @@ fun StatisticsScreen() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
-                "ვარჯიშებს ჩაწერ, მიღწევები გაიხსნება!"
-            else "Log workouts to unlock achievements!",
+            text = Strings.achievementsLog,
             color = Color.Gray,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
@@ -73,6 +75,7 @@ fun StatisticsScreen() {
         )
 
         Spacer(modifier = Modifier.height(100.dp))
+    }
     }
 }
 
