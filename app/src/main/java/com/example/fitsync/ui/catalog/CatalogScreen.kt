@@ -1,8 +1,7 @@
 package com.example.fitsync.ui.catalog
 
-import FoodList
-import NutritionViewModel
-import WorkoutList
+import FoodListEntry
+import com.example.fitsync.data.db.entry.WorkoutListEntry
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -43,10 +42,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.fitsync.Header
+import com.example.fitsync.data.model.CatalogViewModel
 import com.example.fitsync.util.Strings
 
 @Composable
-fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
+fun CatalogScreen(viewModel: CatalogViewModel = viewModel()) {
     var fullScreenImageUri by remember { mutableStateOf<String?>(null) }
 
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -93,8 +93,8 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
             ) {
                 val currentList = if (selectedTab == 0) workoutNames else foodNames
                 items(currentList, key = { it.hashCode() }) { item ->
-                    val foodItem = item as? FoodList
-                    val workoutItem = item as? WorkoutList
+                    val foodItem = item as? FoodListEntry
+                    val workoutItem = item as? WorkoutListEntry
 
                     CatalogItemCard(
                         name = foodItem?.name ?: workoutItem?.name ?: "",
@@ -130,10 +130,10 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                 onSave = { name, uri, protein, carbs, fat, weight, quantity ->
                     val cal = protein * 4 + carbs * 4 + fat * 9
                     if (selectedTab == 0) {
-                        viewModel.saveWorkoutName(itemToEdit as? WorkoutList, name, uri)
+                        viewModel.saveWorkoutName(itemToEdit as? WorkoutListEntry, name, uri)
                     } else {
                         viewModel.saveFoodName(
-                            itemToEdit as? FoodList,
+                            itemToEdit as? FoodListEntry,
                             name, uri, protein, carbs, fat,
                             weight, quantity.toInt(), cal
                         )
@@ -149,15 +149,15 @@ fun CatalogScreen(viewModel: NutritionViewModel = viewModel()) {
                 onDismissRequest = { showDeleteConfirmation = false },
                 containerColor = Color(0xFF1C1C1E),
                 text = {
-                    Text(Strings.areTouSure, color = Color.Gray)
+                    Text(Strings.areYouSure, color = Color.Gray)
                 },
                 confirmButton = {
                     Button(
                         onClick = {
 
                             itemToDelete?.let { item ->
-                                if (item is FoodList) viewModel.deleteFoodName(item)
-                                else if (item is WorkoutList) viewModel.deleteWorkoutName(item)
+                                if (item is FoodListEntry) viewModel.deleteFoodName(item)
+                                else if (item is WorkoutListEntry) viewModel.deleteWorkoutName(item)
                             }
                             showDeleteConfirmation = false
                             itemToDelete = null
@@ -425,25 +425,25 @@ fun CatalogEditDialog(
     // remember(existingItem) უზრუნველყოფს, რომ ყოველ სხვადასხვა აითემზე დაჭერისას
     // სტეიტი ხელახლა დაინიციალიზდეს და ძველი მონაცემები არ დარჩეს
     var name by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.name else (existingItem as? WorkoutList)?.name ?: "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.name else (existingItem as? WorkoutListEntry)?.name ?: "")
     }
     var protein by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.protein.toString() else "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.protein.toString() else "")
     }
     var carbs by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.carbs.toString() else "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.carbs.toString() else "")
     }
     var fat by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.fat.toString() else "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.fat.toString() else "")
     }
     var weight by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.weight.toString() else "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.weight.toString() else "")
     }
     var quantity by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.quantity.toString() else "")
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.quantity.toString() else "")
     }
     var selectedImageUri by remember(existingItem) {
-        mutableStateOf(if (existingItem is FoodList) existingItem.imageUri else (existingItem as? WorkoutList)?.imageUri)
+        mutableStateOf(if (existingItem is FoodListEntry) existingItem.imageUri else (existingItem as? WorkoutListEntry)?.imageUri)
     }
 
     var nameError by remember { mutableStateOf(false) }

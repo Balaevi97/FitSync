@@ -9,26 +9,26 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FoodDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertFood(entry: FoodEntry)
+    suspend fun insertFood(entry: MealEntry)
 
     @Update
-    suspend fun updateFood(entry: FoodEntry)
+    suspend fun updateFood(entry: MealEntry)
 
     @Delete
-    suspend fun deleteFood(entry: FoodEntry)
+    suspend fun deleteFood(entry: MealEntry)
 
     @Query("SELECT * FROM nutrition_history ORDER BY date DESC")
-    fun getAllFood(): Flow<List<FoodEntry>>
+    fun getAllFood(): Flow<List<MealEntry>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertFoodName(entry: FoodList)
+    suspend fun insertFoodName(entry: FoodListEntry)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updateFoodName(entry: FoodList)
+    suspend fun updateFoodName(entry: FoodListEntry)
 
     @Delete
-    suspend fun deleteFoodName(entry: FoodList)
+    suspend fun deleteFoodName(entry: FoodListEntry)
 
     @Query("SELECT * FROM food_list ORDER BY date DESC")
-    fun getAllFoodNames(): Flow<List<FoodList>>
+    fun getAllFoodNames(): Flow<List<FoodListEntry>>
 }

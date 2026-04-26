@@ -54,7 +54,7 @@
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
     import com.example.fitsync.Header
-    import com.example.fitsync.data.model.WeightEntry
+    import com.example.fitsync.data.db.entry.WeightEntry
     import com.example.fitsync.util.Strings
     import java.time.LocalDate
     import java.time.format.DateTimeFormatter

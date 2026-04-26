@@ -1,3 +1,5 @@
+package com.example.fitsync.ui.today
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -23,14 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
-import com.example.fitsync.data.model.WorkoutEntry
+import com.example.fitsync.data.db.entry.WorkoutPlanEntry
 import com.example.fitsync.util.Strings
 
 @Composable
-fun TodayScreen(allExercises: List<WorkoutEntry>) {
+fun TodayScreen(allExercises: List<WorkoutPlanEntry>) {
     val todayIndex = (LocalDate.now().dayOfWeek.value - 1)
 
-    val todayExercises = allExercises.filter { it.dayIndex == todayIndex }
+    val todayExercises = allExercises.filter { it.dayOfWeek == todayIndex }
 
     Column(
         modifier = Modifier
@@ -65,7 +67,7 @@ fun TodayScreen(allExercises: List<WorkoutEntry>) {
 }
 
 @Composable
-fun TodayExerciseItem(exercise: WorkoutEntry) {
+fun TodayExerciseItem(exercise: WorkoutPlanEntry) {
     var isChecked by remember { mutableStateOf(false) }
 
     Surface(
@@ -107,7 +109,7 @@ fun TodayExerciseItem(exercise: WorkoutEntry) {
                         ) else MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "${exercise.actualSets} x ${exercise.actualReps} • ${exercise.muscleGroup}",
+                        text = "${exercise.sets} x ${exercise.reps} • ${exercise.muscleGroup}",
                         color = Color.Gray,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -115,7 +117,7 @@ fun TodayExerciseItem(exercise: WorkoutEntry) {
             }
 
             Text(
-                text = "${exercise.actualSets} " + Strings.sets + " • ${exercise.actualReps} " + Strings.reps + "  ${exercise.actualWeight} " + Strings.kg,
+                text = "${exercise.sets} " + Strings.sets + " • ${exercise.reps} " + Strings.reps + "  ${exercise.exerciseWeight} " + Strings.kg,
                 color = if (isChecked) Color.Gray else Color(0xFFD4FF33),
                 fontWeight = FontWeight.ExtraBold
             )

@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.adapters)
     implementation(libs.androidx.media3.effect)
+    implementation(libs.androidx.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
