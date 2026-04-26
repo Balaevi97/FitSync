@@ -1,7 +1,8 @@
+package com.example.fitsync.data.model
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Room
 import com.example.fitsync.data.db.AppDatabase
 import com.example.fitsync.data.db.entry.WeightEntry
 import kotlinx.coroutines.Dispatchers
