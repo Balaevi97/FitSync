@@ -1,3 +1,6 @@
+package com.example.fitsync.ui.calendar
+
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,11 +33,11 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
-import com.example.fitsync.data.model.WorkoutEntry
+import com.example.fitsync.data.db.entry.WorkoutPlanEntry
 import com.example.fitsync.util.Strings
 
 @Composable
-fun CalendarScreen(allExercises: List<WorkoutEntry>) {
+fun CalendarScreen(allExercises: List<WorkoutPlanEntry>) {
     var isMonthView by remember { mutableStateOf(true) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
@@ -277,10 +280,10 @@ fun CalendarViewSwitcher(isMonthView: Boolean, onViewChange: (Boolean) -> Unit) 
 }
 
 @Composable
-fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutEntry>) {
+fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutPlanEntry>) {
     val dayOfWeekIndex = (selectedDate.dayOfWeek.value - 1)
 
-    val exercisesForDay = allExercises.filter { it.dayIndex == dayOfWeekIndex }
+    val exercisesForDay = allExercises.filter { it.dayOfWeek == dayOfWeekIndex }
 
     Surface(
         color = Color(0xFF121212),
@@ -332,7 +335,7 @@ fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutEntry>
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = Strings.planned + ": ${exercise.exerciseName} x ${exercise.actualReps}  •  ${exercise.actualWeight}" + Strings.kg,
+                            text = Strings.planned + ": ${exercise.exerciseName} x ${exercise.reps}  •  ${exercise.exerciseWeight}" + Strings.kg,
                             color = Color.Gray,
                             fontSize = 12.sp
                         )

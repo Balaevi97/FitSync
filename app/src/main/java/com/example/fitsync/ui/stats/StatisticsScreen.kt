@@ -1,3 +1,4 @@
+package com.example.fitsync.ui.stats
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.fitsync.Header
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fitsync.data.model.WeightViewModel
 import com.example.fitsync.installationDate
 import com.example.fitsync.ui.weight.AverageWeightCard
 import com.example.fitsync.util.Strings

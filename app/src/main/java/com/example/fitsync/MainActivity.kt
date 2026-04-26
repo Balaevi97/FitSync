@@ -1,7 +1,6 @@
 package com.example.fitsync
 
 import BottomNavigationBar
-import NavigationGraph
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.example.fitsync.ui.navigation.NavigationGraph
 import com.example.fitsync.ui.theme.FitSyncTheme
 
 class MainActivity : ComponentActivity() {

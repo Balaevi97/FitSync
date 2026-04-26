@@ -1,6 +1,5 @@
     package com.example.fitsync.ui.weight
 
-    import WeightViewModel
     import android.content.Context
     import android.widget.Toast
     import androidx.compose.foundation.background
@@ -54,7 +53,8 @@
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
     import com.example.fitsync.Header
-    import com.example.fitsync.data.model.WeightEntry
+    import com.example.fitsync.data.db.entry.WeightEntry
+    import com.example.fitsync.data.model.WeightViewModel
     import com.example.fitsync.util.Strings
     import java.time.LocalDate
     import java.time.format.DateTimeFormatter

@@ -81,6 +81,12 @@ import androidx.compose.ui.text.font.FontFamily
         val week: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა" else "Week"
 
+        val weekA: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა A" else "Week A"
+
+        val weekB: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა B" else "Week B"
+
         val day: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღე" else "Day"
         val plannedExercises: String
@@ -166,8 +172,8 @@ import androidx.compose.ui.text.font.FontFamily
         val nameError: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სავალდებულოა" else "Required"
 
-        val areTouSure: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების გაუქმება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
+        val areYouSure: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების დაბრუნება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
 
         val close: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დახურვა" else "Close"
@@ -220,4 +226,10 @@ import androidx.compose.ui.text.font.FontFamily
 
         val achievementsLog: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშებს ჩაწერ, მიღწევები გაიხსნება!" else "Log workouts to unlock achievements!"
+
+        val selectWeek: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე კვირა" else "Select Week"
+
+        val selectDay: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე დღე" else "Select Day"
     }
