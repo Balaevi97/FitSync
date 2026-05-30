@@ -17,7 +17,7 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
     fun getPlanForDay(day: Int): Flow<List<WorkoutLogEntry>> = workoutDao.getWorkoutsForDay(day)
 
-    fun getWorkoutsByWeek(week: Int): Flow<List<WorkoutPlanEntry>> = workoutDao.getWorkoutsByWeek(week)
+  //  fun getWorkoutsByWeek(week: Int): Flow<List<WorkoutPlanEntry>> = workoutDao.getWorkoutsByWeek(week)
 
     suspend fun logWorkout(workout: WorkoutPlanEntry) {
         workoutDao.insertLog(workout)

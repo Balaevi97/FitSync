@@ -14,5 +14,6 @@ data class WorkoutListEntry(
     val name: String,
     val muscleGroup: String = "",
     val imageUri: String? = null,
+    val comment: String = "",
     val date: LocalDate = LocalDate.now()
 )

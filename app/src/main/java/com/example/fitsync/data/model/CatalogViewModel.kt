@@ -1,12 +1,12 @@
 package com.example.fitsync.data.model
 
-import MealEntry
-import FoodListEntry
 import com.example.fitsync.data.db.entry.WorkoutListEntry
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitsync.data.db.AppDatabase
+import com.example.fitsync.data.db.entry.FoodListEntry
+import com.example.fitsync.data.db.entry.MealEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -18,6 +18,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     val foodHistory: Flow<List<MealEntry>> = foodDao.getAllFood()
     val foodNames: Flow<List<FoodListEntry>> = foodDao.getAllFoodNames()
     val workoutNames: Flow<List<WorkoutListEntry>> = workoutDao.getAllWorkoutList()
+    val allFood: Flow<List<MealEntry>> = foodDao.getAllFood()
 
     fun addFood(entry: MealEntry) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -76,15 +77,25 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO) { foodDao.deleteFoodName(item) }
     }
 
-    fun saveWorkoutName(existing: WorkoutListEntry?, name: String, uri: String?) {
+    fun saveWorkoutName(
+        existing: WorkoutListEntry?,
+        name: String,
+        uri: String?,
+        comment: String,
+        muscleGroup: String
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val entry =
-                existing?.copy(name = name,
-                                imageUri = uri
-                ) ?:
-                WorkoutListEntry(name = name,
-                                imageUri = uri
-                )
+            val entry = existing?.copy(
+                name = name,
+                imageUri = uri,
+                comment = comment,        // ← დაამატე
+                muscleGroup = muscleGroup // ← დაამატე
+            ) ?: WorkoutListEntry(
+                name = name,
+                imageUri = uri,
+                comment = comment,        // ← დაამატე
+                muscleGroup = muscleGroup // ← დაამატე
+            )
             workoutDao.insertWorkoutList(entry)
         }
     }

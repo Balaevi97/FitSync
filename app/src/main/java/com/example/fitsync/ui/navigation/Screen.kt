@@ -1,3 +1,5 @@
+package com.example.fitsync.ui.navigation
+
 import com.example.fitsync.R
 import com.example.fitsync.util.Strings
 

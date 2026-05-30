@@ -1,3 +1,5 @@
+package com.example.fitsync.data.db.entry
+
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.LocalDate

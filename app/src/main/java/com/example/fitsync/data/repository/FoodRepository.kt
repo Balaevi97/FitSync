@@ -1,8 +1,8 @@
 package com.example.fitsync.data.repository
 
-import FoodDao
-import FoodListEntry
-import MealEntry
+import com.example.fitsync.data.db.dao.FoodDao
+import com.example.fitsync.data.db.entry.FoodListEntry
+import com.example.fitsync.data.db.entry.MealEntry
 import kotlinx.coroutines.flow.Flow
 
 

@@ -1,8 +1,11 @@
 package com.example.fitsync.util
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.text.font.FontFamily
     import java.text.SimpleDateFormat
-    import java.util.Date
+import java.time.LocalDate
+import java.util.Date
     import java.util.Locale
 
     object Strings {
@@ -73,11 +76,27 @@ import androidx.compose.ui.text.font.FontFamily
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რედაქტ." else "Edit"
         val emptyList: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სია ცარიელია. დააჭირე + ღილაკს" else "List is empty. Tap + button to add"
+        val addToEmptyList: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სია ცარიელია. გეგმა გვერდზე დაამატე კვება" else "List is empty. Add food on Plan page"
         val restDay: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დასვენების დღეა. კარგად ისვენე! 🛋️" else "Rest Day. Enjoy your day! 🛋️"
 
         val month: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "თვე" else "Month"
+
+        val weeks: List<String>
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+                listOf("კვირა 1", "კვირა 2", "კვირა 3", "კვირა 4")
+            } else {
+                listOf("Week 1", "Week 2", "Week 3", "Week 4")
+            }
+
+        val addWeek: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირის დამატება" else "Add Week"
+
+        val weekName: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირის სახელი" else "Week Name"
+
         val week: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა" else "Week"
 
@@ -204,7 +223,7 @@ import androidx.compose.ui.text.font.FontFamily
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მიუთითეთ ერთ-ერთი მაინც *" else "Please select at least one"
 
         val foodToTalCalories: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "საკვების ჯამური კალორიები" else "Food Total Calories"
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ჯამური კალორიები" else "Total Calories"
 
         val pcs: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცალი" else "pcs"
@@ -232,4 +251,69 @@ import androidx.compose.ui.text.font.FontFamily
 
         val selectDay: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე დღე" else "Select Day"
+
+        val muscleGroup: List<String>
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+                listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი")
+            } else {
+                listOf("Biceps", "Triceps", "Chest", "Back",  "Abs", "Legs", "Wrist/Forearms","Shoulders")
+            }
+
+        val comment: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კომენტარი" else "Comment"
+        val muscleGroupLabel: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კუნთის ჯგუფი" else "Muscle Group"
+
+        val water: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წყალი" else "Water"
+
+        val litre: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ლ" else "L"
+
+        val monthNames: List<String>
+            get() {
+                val locale = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+                    androidx.core.os.LocaleListCompat.forLanguageTags("ka-GE").get(0)!!
+                } else {
+                    Locale.ENGLISH
+                }
+                return (1..12).map { monthNum ->
+                    java.time.Month.of(monthNum)
+                        .getDisplayName(java.time.format.TextStyle.SHORT, locale)
+                        .replaceFirstChar { it.uppercase() }
+                }
+            }
+
+        val caloricDeficit: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "კალორიული დეფიციტი" else "Caloric Deficit"
+
+        val targetRest: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "სამიზნე (დასვენება)" else "Target (Rest)"
+
+        val targetWorkout: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "სამიზნე (ვარჯიში)" else "Target (Workout)"
+
+        // muscleGroup სტრინგიდან display სახელი
+        fun getMuscleGroupDisplayName(stored: String): String {
+            // ჯერ ქართულში ვეძებთ
+            val kaIndex = listOf(
+                "ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი",
+                "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი"
+            ).indexOf(stored)
+
+            // ჯერ ინგლისურში ვეძებთ
+            val enIndex = listOf(
+                "Biceps", "Triceps", "Chest", "Back",
+                "Abs", "Legs", "Wrist/Forearms", "Shoulders"
+            ).indexOf(stored)
+
+            val index = if (kaIndex >= 0) kaIndex else enIndex
+
+            return if (index >= 0) Strings.muscleGroup.getOrElse(index) { stored }
+            else stored
+        }
+
     }

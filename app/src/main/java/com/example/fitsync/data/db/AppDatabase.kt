@@ -1,13 +1,14 @@
 package com.example.fitsync.data.db
 
-import FoodDao
-import WeightDao
 import android.content.Context
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.fitsync.data.db.dao.FoodDao
+import com.example.fitsync.data.db.dao.WeightDao
 import com.example.fitsync.data.db.dao.WorkoutDao
 import com.example.fitsync.data.db.entry.*
 
@@ -18,13 +19,11 @@ import com.example.fitsync.data.db.entry.*
         WeightEntry::class,
         MealEntry::class,
         WorkoutListEntry::class,
-        FoodListEntry::class
+        FoodListEntry::class,
+//        WeekPlanEntry::class
     ],
-    version = 1,
-    exportSchema = true,
-//    autoMigrations = [
-//        AutoMigration(from = 1, to = 2)
-//    ]
+    version = 5,
+    exportSchema = false
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -32,6 +31,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun weightDao(): WeightDao
     abstract fun foodDao(): FoodDao
+//    abstract fun weekPlanDao(): WeekPlanDao
+
 
     companion object {
         @Volatile
@@ -43,11 +44,18 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "fitsync-db"
-                    ).fallbackToDestructiveMigrationOnDowngrade()
+                )
+                    .fallbackToDestructiveMigration(false)
                     .build()
                 INSTANCE = instance
                 instance
             }
+        }
+    }
+
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE exercise_plan ADD COLUMN imageUri TEXT")
         }
     }
 }

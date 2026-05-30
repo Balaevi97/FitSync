@@ -28,8 +28,16 @@ interface WorkoutDao {
     fun getAllWorkoutList(): Flow<List<WorkoutListEntry>>
 
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertWorkoutLog(log: WorkoutPlanEntry)
+//    @Insert(onConflict = OnConflictStrategy.REPLACE)
+//    suspend fun insertWorkoutLog(log: WorkoutPlanEntry)
+
+    // ახალის დამატება
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertWorkoutLog(log: WorkoutPlanEntry): Long
+
+    // განახლება
+    @Update
+    suspend fun updateWorkoutLog(log: WorkoutPlanEntry)
 
     @Query("SELECT * FROM exercise_plan")
     fun getAllLogs(): Flow<List<WorkoutPlanEntry>>
@@ -55,9 +63,18 @@ interface WorkoutDao {
     @Insert
     suspend fun insertWeight(weight: WeightEntry)
 
-    @Query("SELECT * FROM exercise_plan WHERE week_index = :week")
-    fun getWorkoutsByWeek(week: Int): Flow<List<WorkoutPlanEntry>>
+    @Query("SELECT * FROM exercise_plan WHERE week_index = :weekId")
+    fun getWorkoutsByWeekId(weekId: Long): Flow<List<WorkoutPlanEntry>>
 
     @Query("SELECT * FROM workout_logs WHERE dayOfWeek = :day")
     fun getWorkoutsForDay(day: Int): Flow<List<WorkoutLogEntry>>
+
+    @Delete
+    suspend fun deleteExercise(entry: WorkoutPlanEntry)
+
+    @Query("UPDATE exercise_plan SET exerciseName = :newName, muscleGroup = :muscleGroup, comment = :comment, imageUri = :imageUri WHERE exerciseName = :oldName")
+    suspend fun updateExercisesByName(oldName: String, newName: String, muscleGroup: String, comment: String, imageUri: String?)
+
+    @Query("DELETE FROM exercise_plan WHERE exerciseName = :name")
+    suspend fun deleteExercisesByName(name: String)
 }

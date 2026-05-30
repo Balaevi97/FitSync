@@ -1,5 +1,6 @@
 package com.example.fitsync.data.repository
-import WeightDao
+
+import com.example.fitsync.data.db.dao.WeightDao
 import com.example.fitsync.data.db.entry.WeightEntry
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate

@@ -19,6 +19,7 @@ agp = "8.9.1"
 kotlin = "2.1.21"
 media3Effect = "1.10.0"
 runtimeVersion = "1.11.0"
+ui = "1.11.2"
 
 
 [libraries]
@@ -48,6 +49,7 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-adapters = { group = "androidx.databinding", name = "adapters", version.ref = "adapters" }
 androidx-media3-effect = { group = "androidx.media3", name = "media3-effect", version.ref = "media3Effect" }
 androidx-runtime = { group = "androidx.compose.runtime", name = "runtime", version.ref = "runtimeVersion" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "ui" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
