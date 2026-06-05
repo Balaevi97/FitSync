@@ -14,7 +14,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     private val db = AppDatabase.getDatabase(application)
     private val dao = db.workoutDao()
 
-    fun getExercisesForDate(date: Long): Flow<List<WorkoutPlanEntry>> = dao.getLogsForDate(date)
+//    fun getExercisesForDate(date: Long): Flow<List<WorkoutPlanEntry>> = dao.getLogsForDate(date)
 
     fun logWorkout(log: WorkoutPlanEntry) {
         viewModelScope.launch(Dispatchers.IO) {

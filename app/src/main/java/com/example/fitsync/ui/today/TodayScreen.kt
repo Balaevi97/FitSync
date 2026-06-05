@@ -21,6 +21,8 @@
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.filled.Check
     import androidx.compose.material3.*
+    import androidx.compose.runtime.LaunchedEffect
+    import androidx.compose.runtime.collectAsState
     import androidx.compose.runtime.getValue
     import androidx.compose.runtime.mutableIntStateOf
     import androidx.compose.runtime.mutableStateOf
@@ -31,48 +33,37 @@
     import androidx.compose.ui.platform.LocalContext
     import androidx.compose.ui.text.style.TextAlign
     import androidx.compose.ui.text.style.TextDecoration
+    import androidx.lifecycle.viewmodel.compose.viewModel
     import coil.compose.AsyncImage
     import com.example.fitsync.data.db.entry.MealEntry
     import com.example.fitsync.data.db.entry.WorkoutPlanEntry
+    import com.example.fitsync.data.model.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import com.example.fitsync.util.Strings.getMuscleGroupDisplayName
 
     @Composable
     fun TodayScreen(
         allExercises: List<WorkoutPlanEntry>,
-        allFood: List<MealEntry>
+        allFood: List<MealEntry>,
+        workoutViewModel: WorkoutViewModel = viewModel()
     ) {
-        val context = LocalContext.current
-        val sharedPref = remember { context.getSharedPreferences("today_prefs", Context.MODE_PRIVATE) }
-        val today = remember { LocalDate.now().toString() }
-
-        val completedIds = remember {
-            val savedDate = sharedPref.getString("completed_date", "")
-            // თუ სხვა დღეა — გავასუფთავოთ
-            if (savedDate != today) {
-                sharedPref.edit().putString("completed_date", today)
-                    .putStringSet("completed_ids", emptySet()).apply()
-            }
-            mutableStateOf(
-                sharedPref.getStringSet("completed_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
-            )
-        }
-
-        fun toggleCompleted(id: Long) {
-            val newSet = completedIds.value.toMutableSet()
-            if (id.toString() in newSet) newSet.remove(id.toString())
-            else newSet.add(id.toString())
-            completedIds.value = newSet
-            sharedPref.edit().putStringSet("completed_ids", newSet).apply()
-        }
-
-        val todayIndex = LocalDate.now().dayOfWeek.value - 1
+        val today = remember { LocalDate.now() }
+        val todayIndex = today.dayOfWeek.value - 1
         val todayExercises = allExercises.filter { it.dayOfWeek == todayIndex }
         val todayFood = allFood.filter { it.dayIndex == todayIndex }
 
-        val completedCount = todayExercises.count { it.id.toString() in completedIds.value }
-        val progress = if (todayExercises.isEmpty()) 0f
-        else completedCount.toFloat() / todayExercises.size.toFloat()
+        val dayLogs by workoutViewModel.getLogsForDate(today)
+            .collectAsState(initial = emptyList())
+
+        LaunchedEffect(todayExercises) {
+            if (todayExercises.isNotEmpty()) {
+                workoutViewModel.initDayLogs(todayExercises, today)
+            }
+        }
+
+        val completedCount = dayLogs.count { it.isCompleted }
+        val progress = if (dayLogs.isEmpty()) 0f
+        else completedCount.toFloat() / dayLogs.size.toFloat()
 
         var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -84,6 +75,7 @@
         ) {
             Header(title = Strings.appTitle, subtitle = Strings.getToday)
 
+            // ტაბი
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -108,7 +100,8 @@
                             text = title,
                             color = if (isSelected) Color.Black else Color.Gray,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
+                            style = MaterialTheme.typography.titleLarge,
+                            fontFamily = Strings.fontFamily
                         )
                     }
                 }
@@ -118,6 +111,7 @@
 
             Box(modifier = Modifier.weight(1f)) {
                 if (selectedTab == 0) {
+                    // ვარჯიში
                     if (todayExercises.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             RestDayView()
@@ -129,18 +123,28 @@
                             contentPadding = PaddingValues(bottom = 20.dp)
                         ) {
                             items(todayExercises, key = { it.id }) { exercise ->
+                                val log = dayLogs.find { it.exerciseName == exercise.exerciseName }
                                 TodayExerciseItem(
                                     exercise = exercise,
-                                    isChecked = exercise.id.toString() in completedIds.value,
-                                    onToggle = { toggleCompleted(exercise.id) }
+                                    isChecked = log?.isCompleted ?: false,
+                                    onToggle = {
+                                        workoutViewModel.toggleCompletion(
+                                            exercise.exerciseName,
+                                            today,
+                                            log?.isCompleted ?: false
+                                        )
+                                    }
                                 )
                             }
                         }
                     }
                 } else {
+                    // კვება
                     if (todayFood.isEmpty()) {
                         Box(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 40.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -186,7 +190,7 @@
                 }
             }
 
-            // პროგრეს ბარი — მხოლოდ ვარჯიშის ტაბზე და თუ ვარჯიშები არის
+            // პროგრეს ბარი
             if (selectedTab == 0 && todayExercises.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
@@ -207,7 +211,6 @@
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    // პროგრეს ბარი
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -222,8 +225,8 @@
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(
                                     when {
-                                        progress >= 1f -> Color(0xFF4CAF50) // მწვანე — დასრულებული
-                                        progress > 0f -> Color(0xFFD4FF33)  // ყვითელი — პროგრესი
+                                        progress >= 1f -> Color(0xFF4CAF50)
+                                        progress > 0f -> Color(0xFFD4FF33)
                                         else -> Color.Transparent
                                     }
                                 )

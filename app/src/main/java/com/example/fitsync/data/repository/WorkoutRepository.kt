@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
-    fun getLogsForDate(date: Long): Flow<List<WorkoutPlanEntry>> = workoutDao.getLogsForDate(date)
+//    fun getLogsForDate(date: Long): Flow<List<WorkoutPlanEntry>> = workoutDao.getLogsForDate(date)
 
     suspend fun savePlan(plan: WorkoutLogEntry) {
         workoutDao.insertPlan(plan)
@@ -19,27 +19,27 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
   //  fun getWorkoutsByWeek(week: Int): Flow<List<WorkoutPlanEntry>> = workoutDao.getWorkoutsByWeek(week)
 
-    suspend fun logWorkout(workout: WorkoutPlanEntry) {
-        workoutDao.insertLog(workout)
-    }
+//    suspend fun logWorkout(workout: WorkoutPlanEntry) {
+//        workoutDao.insertLog(workout)
+//    }
+//
+//    suspend fun updateWorkout(workout: WorkoutPlanEntry) {
+//        workoutDao.updateLog(workout)
+//    }
+//
+//    fun getAllLogs(): Flow<List<WorkoutPlanEntry>> = workoutDao.getAllLogs()
+//
+//    suspend fun deleteLog(log: WorkoutPlanEntry) {
+//        workoutDao.updateLog(log)
+//    }
+//
+//    suspend fun saveLog(log: WorkoutPlanEntry) {
+//        workoutDao.insertLog(log)
+//    }
 
-    suspend fun updateWorkout(workout: WorkoutPlanEntry) {
-        workoutDao.updateLog(workout)
-    }
-
-    fun getAllLogs(): Flow<List<WorkoutPlanEntry>> = workoutDao.getAllLogs()
-
-    suspend fun deleteLog(log: WorkoutPlanEntry) {
-        workoutDao.updateLog(log)
-    }
-
-    suspend fun saveLog(log: WorkoutPlanEntry) {
-        workoutDao.insertLog(log)
-    }
-
-    suspend fun saveWorkout(workout: WorkoutPlanEntry) {
-        workoutDao.insertLog(workout)
-    }
+//    suspend fun saveWorkout(workout: WorkoutPlanEntry) {
+//        workoutDao.insertLog(workout)
+//    }
 
     suspend fun deleteWorkout(workout: WorkoutPlanEntry) {
         workoutDao.updateLog(workout)

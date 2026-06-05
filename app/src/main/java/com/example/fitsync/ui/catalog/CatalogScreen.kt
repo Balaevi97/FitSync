@@ -676,7 +676,7 @@
                             OutlinedTextField(
                                 value = protein,
                                 onValueChange = { protein = it; macroError = false },
-                                label = { Text("P *", fontSize = 11.sp) },
+                                label = { Text(Strings.protein + " *", fontSize = 11.sp) },
                                 isError = macroError,
                                 modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -684,7 +684,7 @@
                             OutlinedTextField(
                                 value = fat,
                                 onValueChange = { fat = it; macroError = false },
-                                label = { Text("F *", fontSize = 11.sp) },
+                                label = { Text(Strings.fat + " *", fontSize = 11.sp) },
                                 isError = macroError,
                                 modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -692,7 +692,7 @@
                             OutlinedTextField(
                                 value = carbs,
                                 onValueChange = { carbs = it; macroError = false },
-                                label = { Text("C *", fontSize = 11.sp) },
+                                label = { Text(Strings.carbs + " *", fontSize = 11.sp) },
                                 isError = macroError,
                                 modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)

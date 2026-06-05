@@ -380,14 +380,6 @@
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                             )
                         }
-//                        items(exercises.size) { index ->
-//                            val exercise = exercises[index]
-//                            ExerciseItem(
-//                                exercise = exercise,
-//                                onEdit = { onEditClick(exercise) },
-//                                onDelete = { onDeleteClick(exercise) }
-//                            )
-//                        }
 
                         items(exercises, key = { it.id }) { exercise ->
                             ExerciseItem(
@@ -981,6 +973,7 @@
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleLarge,
                         fontFamily = Strings.fontFamily
+               //         fontSize = 30.sp
                     )
                 }
             }
@@ -1487,7 +1480,7 @@
             onValueChange = { },
             label = { Text(label, style = MaterialTheme.typography.bodySmall) },
             modifier = modifier,
-            enabled = false,  // ← enabled=false უფრო надежно-ა readOnly-ზე
+            enabled = false,
             colors = OutlinedTextFieldDefaults.colors(
                 disabledTextColor = Color.White,
                 disabledLabelColor = Color.Gray,
