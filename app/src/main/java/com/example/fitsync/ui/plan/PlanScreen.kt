@@ -1,13 +1,13 @@
     package com.example.fitsync.ui.plan
 
-    import MealEntry
-    import WorkoutViewModel
+    import android.content.Context
     import androidx.compose.foundation.background
     import androidx.compose.foundation.clickable
     import androidx.compose.foundation.horizontalScroll
     import androidx.compose.foundation.layout.*
     import androidx.compose.foundation.lazy.LazyColumn
     import androidx.compose.foundation.lazy.LazyRow
+    import androidx.compose.foundation.lazy.items
     import androidx.compose.foundation.lazy.itemsIndexed
     import androidx.compose.foundation.rememberScrollState
     import androidx.compose.foundation.shape.CircleShape
@@ -33,7 +33,7 @@
     import androidx.compose.ui.draw.clip
     import androidx.compose.ui.unit.dp
     import androidx.compose.ui.graphics.Color
-    import androidx.compose.ui.platform.LocalContext
+    import androidx.compose.ui.layout.ContentScale
     import androidx.compose.ui.text.SpanStyle
     import androidx.compose.ui.text.buildAnnotatedString
     import androidx.compose.ui.text.font.FontWeight
@@ -41,12 +41,18 @@
     import androidx.compose.ui.text.withStyle
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
+    import coil.compose.AsyncImage
     import com.example.fitsync.Header
     import com.example.fitsync.data.db.entry.WorkoutPlanEntry
     import com.example.fitsync.data.model.CatalogViewModel
+    import com.example.fitsync.data.model.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import kotlin.text.isBlank
     import kotlin.text.toDoubleOrNull
+    import androidx.compose.ui.platform.LocalContext
+    import com.example.fitsync.data.db.entry.MealEntry
+    import com.example.fitsync.util.Strings.getMuscleGroupDisplayName
+    import com.example.fitsync.util.LanguageConfig
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
@@ -54,41 +60,47 @@
         exercises: SnapshotStateList<WorkoutPlanEntry>,
         nutrition: SnapshotStateList<MealEntry>,
         nutritionViewModel: CatalogViewModel = viewModel(),
-        workoutViewModel: WorkoutViewModel = viewModel()
+        workoutViewModel: WorkoutViewModel = viewModel(),
+        catalogViewModel: CatalogViewModel = viewModel()
     ) {
-
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val context = LocalContext.current
+        val sharedPref = remember { context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE) }
 
-        // 1. ინსტალაციის თარიღის გამოთვლა
-        val installDate = remember(context) {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            java.time.Instant.ofEpochMilli(info.firstInstallTime)
-                .atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        }
-
-        // 2. მიმდინარე ციკლის კვირის გამოთვლა (0 - კვირა A, 1 - კვირა B)
-        val currentAutoWeek = remember(installDate) {
-            val weeksSinceInstall = java.time.temporal.ChronoUnit.WEEKS.between(installDate, java.time.LocalDate.now())
-            (weeksSinceInstall % 2).toInt()
-        }
-
-        // State-ები
         var selectedTab by remember { mutableIntStateOf(0) }
-        var selectedWeekForPlan by remember { mutableIntStateOf(currentAutoWeek) }
+        var selectedWeekIndex by remember { mutableIntStateOf(0) }
+        var currentSelectedDay by remember { mutableIntStateOf(0) }
+        var currentSelectedDayForFood by remember { mutableIntStateOf(0) }
 
         var showSheet by remember { mutableStateOf(false) }
         var editingExercise by remember { mutableStateOf<WorkoutPlanEntry?>(null) }
-        var currentSelectedDay by remember { mutableIntStateOf(0) }
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
         var showFoodDialog by remember { mutableStateOf(false) }
         var editingMealEntry by remember { mutableStateOf<MealEntry?>(null) }
-        var currentSelectedDayForFood by remember { mutableIntStateOf(0) }
 
-        // წაშლის დიალოგის State-ები
         var showDeleteDialog by remember { mutableStateOf(false) }
         var itemToDelete by remember { mutableStateOf<WorkoutPlanEntry?>(null) }
 
+        var showDeleteFoodDialog by remember { mutableStateOf(false) }
+        var foodToDelete by remember { mutableStateOf<MealEntry?>(null) }
+
+        // WeightScreen-დან SharedPreferences-ით
+        val targetRestCalories = remember {
+            val deficit = sharedPref.getString("deficit_rest", "0")?.toDoubleOrNull() ?: 0.0
+            val age = sharedPref.getString("age", "0")?.toIntOrNull() ?: 0
+            val height = sharedPref.getString("height", "0")?.toDoubleOrNull() ?: 0.0
+            0 // გადაიანგარიშება ქვემოთ
+        }
+
+        val weeks = Strings.weeks
+        val filteredExercises = exercises.filter { it.weekIndex == selectedWeekIndex }
+        val usedWeekIndices = exercises.map { it.weekIndex }.distinct().sorted()
+
+        // დღევანდელი ვარჯიშები (Today ტაბისთვის)
+        val todayDayOfWeek = remember {
+            java.time.LocalDate.now().dayOfWeek.value % 7 // 0=კვირა...6=შაბათი
+        }
+        val todayExercises = exercises.filter { it.dayOfWeek == todayDayOfWeek }
 
         Scaffold(
             containerColor = Color.Black,
@@ -98,13 +110,15 @@
                         if (selectedTab == 0) {
                             editingExercise = WorkoutPlanEntry(
                                 exerciseName = "",
-                                exerciseWeight = 0.00,
+                                exerciseWeight = 0.0,
                                 sets = 0,
                                 reps = 0,
                                 muscleGroup = "",
                                 date = System.currentTimeMillis(),
                                 dayOfWeek = currentSelectedDay,
-                                weekIndex = selectedWeekForPlan
+                                weekIndex = selectedWeekIndex,
+                                comment = "",
+                                imageUri = null
                             )
                             showSheet = true
                         } else {
@@ -125,26 +139,27 @@
                     .padding(0.dp)
                     .padding(horizontal = 8.dp)
             ) {
+                LaunchedEffect(usedWeekIndices) {
+                    if (usedWeekIndices.isNotEmpty() && selectedWeekIndex !in usedWeekIndices) {
+                        selectedWeekIndex = usedWeekIndices.first()
+                    }
+                }
 
-                Header(
-                    title = Strings.plan,
-                    subtitle = Strings.getToday
-                )
-
+                Header(title = Strings.plan, subtitle = Strings.getToday)
                 PlanTabSwitcher(selectedTab = selectedTab, onTabSelected = { selectedTab = it })
 
-                if (selectedTab == 0) {
+                if (selectedTab == 0 && usedWeekIndices.size > 1) {
                     WeekSelector(
-                        selectedWeek = selectedWeekForPlan,
-                        onWeekSelected = { selectedWeekForPlan = it }
+                        weeks = weeks,
+                        usedWeekIndices = usedWeekIndices,
+                        selectedWeekIndex = selectedWeekIndex,
+                        onWeekSelected = { selectedWeekIndex = it }
                     )
                 }
 
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     if (selectedTab == 0) {
-                        val filteredExercises = exercises.filter { it.weekIndex == selectedWeekForPlan }
-
-                        PlanContent(
+                        GroupedExerciseContent(
                             items = filteredExercises,
                             selectedDay = currentSelectedDay,
                             onDayChange = { currentSelectedDay = it },
@@ -152,79 +167,86 @@
                                 editingExercise = exercise
                                 showSheet = true
                             },
-                            getDayIndex = { it.dayOfWeek },
-                            itemContent = { exercise, onEdit ->
-                                ExerciseItem(
-                                    exercise = exercise,
-                                    onEdit = onEdit,
-                                    onDelete = {
-                                        itemToDelete = exercise
-                                        showDeleteDialog = true
-                                    }
-                                )
+                            onDeleteClick = { exercise ->
+                                itemToDelete = exercise
+                                showDeleteDialog = true
                             }
                         )
                     } else {
-                        NutritionPlanContent(  // ← PlanContent-ის ნაცვლად
+                        NutritionPlanContent(
                             items = nutrition,
                             selectedDay = currentSelectedDayForFood,
                             onDayChange = { currentSelectedDayForFood = it },
                             onEditClick = { food ->
                                 editingMealEntry = food
                                 showFoodDialog = true
-                            }
+                            },
+                            onDeleteClick = { food ->
+                                foodToDelete = food
+                                showDeleteFoodDialog = true
+                            },
+                            todayExercises = todayExercises,
+                            sharedPref = sharedPref
                         )
                     }
                 }
             }
 
-            // წაშლის დასტურის დიალოგი
+            // ვარჯიშის წაშლის დიალოგი
             if (showDeleteDialog && itemToDelete != null) {
                 AlertDialog(
-                    onDismissRequest = {
-                        showDeleteDialog = false
-                        itemToDelete = null
-                    },
+                    onDismissRequest = { showDeleteDialog = false; itemToDelete = null },
                     containerColor = Color(0xFF1A1A1A),
-                    title = {
-                        Text(text = "წაშლა", color = Color.White, fontWeight = FontWeight.Bold)
-                    },
-                    text = {
-                        Text(text = Strings.areYouSure, color = Color.Gray)
-                    },
+                    title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
+                    text = { Text(Strings.areYouSure, color = Color.Gray) },
                     confirmButton = {
-                        TextButton(
+                        Button(
                             onClick = {
-                                exercises.removeIf { it.id == itemToDelete!!.id }
+                                itemToDelete?.let { workoutViewModel.deleteExercise(it) }
                                 showDeleteDialog = false
                                 itemToDelete = null
                             },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Red, // ღილაკის ფონი
-                               // contentColor = Color.Red          // ტექსტისა და აიქონის ფერი
-                            )
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
                         ) {
                             Text(Strings.delete, color = Color.Black, fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
-                        TextButton(
-                            onClick = {
-                                showDeleteDialog = false
-                                itemToDelete = null
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Gray, // ღილაკის ფონი
-                              //  contentColor = Color.Gray          // ტექსტისა და აიქონის ფერი
-                            )
-                        ) {
-                            Text(Strings.cancel, color = Color.White)
+                        TextButton(onClick = { showDeleteDialog = false; itemToDelete = null }) {
+                            Text(Strings.cancel, color = Color.Gray)
                         }
                     }
                 )
             }
 
-            // ModalBottomSheet ლოგიკა
+            // საკვების წაშლის დიალოგი
+            if (showDeleteFoodDialog && foodToDelete != null) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteFoodDialog = false; foodToDelete = null },
+                    containerColor = Color(0xFF1A1A1A),
+                    title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
+                    text = { Text(Strings.areYouSure, color = Color.Gray) },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                foodToDelete?.let { catalogViewModel.deleteFood(it) }
+                                showDeleteFoodDialog = false
+                                foodToDelete = null
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        ) {
+                            Text(Strings.delete, color = Color.Black, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteFoodDialog = false; foodToDelete = null }) {
+                            Text(Strings.cancel, color = Color.Gray)
+                        }
+                    }
+                )
+            }
+
+            // ვარჯიშის რედაქტირება
             if (showSheet && editingExercise != null) {
                 ModalBottomSheet(
                     onDismissRequest = { showSheet = false },
@@ -234,6 +256,8 @@
                     EditExerciseContent(
                         isNew = editingExercise!!.id == 0L,
                         exercise = editingExercise!!,
+                        weeks = weeks,
+                        selectedWeekIndex = selectedWeekIndex,
                         onDismiss = { showSheet = false },
                         onSave = { updatedEx ->
                             workoutViewModel.addWorkouts(
@@ -245,19 +269,10 @@
                                 actualSets = updatedEx.sets,
                                 actualReps = updatedEx.reps,
                                 muscleGroup = updatedEx.muscleGroup,
-                                dayIndex = updatedEx.dayOfWeek)
-                            if (editingExercise!!.id == 0L) {
-                                val newExWithId = updatedEx.copy(id = System.currentTimeMillis())
-                                exercises.add(newExWithId)
-//                                val newExWithId = updatedEx.copy(Id = System.currentTimeMillis())
-                               // exercises.add(newExWithId)
-//                                workoutViewModel.addWorkouts(newExWithId)
-                            } else {
-                                val index = exercises.indexOfFirst { it.id == updatedEx.id }
-                                if (index != -1) {
-                                    exercises[index] = updatedEx
-                                }
-                            }
+                                comment = updatedEx.comment,
+                                imageUri = updatedEx.imageUri,
+                                dayIndex = updatedEx.dayOfWeek
+                            )
                             showSheet = false
                             editingExercise = null
                         },
@@ -270,7 +285,7 @@
                 }
             }
 
-            // Food Dialog
+            // საკვების დამატება/რედაქტირება
             if (showFoodDialog) {
                 ModalBottomSheet(
                     onDismissRequest = { showFoodDialog = false },
@@ -278,14 +293,11 @@
                 ) {
                     FoodInputDialog(
                         existingEntry = editingMealEntry,
-                        currentDayIndex = currentSelectedDayForFood,  // ← დაამატე
+                        currentDayIndex = currentSelectedDayForFood,
                         onDismiss = { showFoodDialog = false },
                         onSave = { entry ->
-                            if (editingMealEntry == null) nutrition.add(entry)
-                            else {
-                                val index = nutrition.indexOfFirst { it.id == entry.id }
-                                if (index != -1) nutrition[index] = entry
-                            }
+                            if (editingMealEntry == null) catalogViewModel.addFood(entry)
+                            else catalogViewModel.updateFood(entry)
                             showFoodDialog = false
                         },
                         onDelete = {
@@ -298,22 +310,30 @@
         }
     }
 
+    // კვირის სელექტორი
     @Composable
-    fun WeekSelector(selectedWeek: Int, onWeekSelected: (Int) -> Unit) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.Center
+    fun WeekSelector(
+        weeks: List<String>,
+        usedWeekIndices: List<Int>, // ← მხოლოდ გამოყენებული
+        selectedWeekIndex: Int,
+        onWeekSelected: (Int) -> Unit
+    ) {
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp)
         ) {
-            listOf(Strings.weekA, Strings.weekB).forEachIndexed { index, title ->
-                val isSelected = selectedWeek == index
+            items(usedWeekIndices) { index ->
+                val isSelected = index == selectedWeekIndex
                 Text(
-                    text = title,
+                    text = weeks.getOrElse(index) { "კვირა ${index + 1}" },
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(100.dp))
                         .background(if (isSelected) Color(0xFFD4FF33) else Color(0xFF1A1A1A))
                         .clickable { onWeekSelected(index) }
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     color = if (isSelected) Color.Black else Color.Gray,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -322,17 +342,17 @@
         }
     }
 
+    // კუნთის ჯგუფით დაჯგუფებული ვარჯიშების სია
     @Composable
-    fun <T> PlanContent(
-    items: List<T>,
-    selectedDay: Int,
-    onDayChange: (Int) -> Unit,
-    onEditClick: (T) -> Unit,
-    getDayIndex: (T) -> Int,
-    itemContent: @Composable (item: T, onEdit: () -> Unit) -> Unit
+    fun GroupedExerciseContent(
+        items: List<WorkoutPlanEntry>,
+        selectedDay: Int,
+        onDayChange: (Int) -> Unit,
+        onEditClick: (WorkoutPlanEntry) -> Unit,
+        onDeleteClick: (WorkoutPlanEntry) -> Unit
     ) {
-
-        val filteredItems = items.filter { getDayIndex(it) == selectedDay }
+        val filteredItems = items.filter { it.dayOfWeek == selectedDay }
+        val grouped = filteredItems.groupBy { getMuscleGroupDisplayName(it.muscleGroup) }
 
         Column(modifier = Modifier.fillMaxSize()) {
             DayPicker(selectedDay = selectedDay, onDaySelected = onDayChange)
@@ -342,7 +362,7 @@
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = Strings.emptyList, color = Color.Gray)
+                    Text(Strings.emptyList, color = Color.Gray)
                 }
             } else {
                 LazyColumn(
@@ -350,14 +370,293 @@
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
-                    items(filteredItems.size) { index ->
-                        val item = filteredItems[index]
-                        itemContent(item) { onEditClick(item) }
+                    grouped.forEach { (group, exercises) ->
+                        item {
+                            Text(
+                                text = group.ifBlank { "—" },
+                                color = Color(0xFFD4FF33),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                            )
+                        }
+
+                        items(exercises, key = { it.id }) { exercise ->
+                            ExerciseItem(
+                                exercise = exercise,
+                                onEdit = { onEditClick(exercise) },
+                                onDelete = { onDeleteClick(exercise) }
+                            )
+                        }
+                        item {
+                            HorizontalDivider(
+                                color = Color(0xFF2A2A2A),
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
                     }
                 }
             }
         }
     }
+
+    // EditExerciseContent განახლებული
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun EditExerciseContent(
+        viewModel: CatalogViewModel = viewModel(),
+        exercise: WorkoutPlanEntry,
+        isNew: Boolean = false,
+        weeks: List<String>,
+        selectedWeekIndex: Int,
+        onDismiss: () -> Unit,
+        onSave: (WorkoutPlanEntry) -> Unit,
+        onDelete: () -> Unit
+    ) {
+        var expanded by remember { mutableStateOf(false) }
+        val workoutList by viewModel.workoutNames.collectAsState(initial = emptyList())
+
+        var exerciseName by remember { mutableStateOf(exercise.exerciseName) }
+        var muscleGroup by remember { mutableStateOf(exercise.muscleGroup) }
+        var actualSets by remember { mutableStateOf(if (exercise.sets == 0) "" else exercise.sets.toString()) }
+        var actualReps by remember { mutableStateOf(if (exercise.reps == 0) "" else exercise.reps.toString()) }
+        var actualWeight by remember { mutableStateOf(if (exercise.exerciseWeight == 0.0) "" else exercise.exerciseWeight.toString()) }
+        var comment by remember { mutableStateOf(exercise.comment) }
+        var imageUri by remember { mutableStateOf(exercise.imageUri) }
+
+
+        var selectedWeek by remember { mutableIntStateOf(exercise.weekIndex.takeIf { it != 0 } ?: selectedWeekIndex) }
+        var selectedDay by remember { mutableIntStateOf(exercise.dayOfWeek) }
+
+        var nameError by remember { mutableStateOf(false) }
+        var setsError by remember { mutableStateOf(false) }
+        var repsError by remember { mutableStateOf(false) }
+        var weightError by remember { mutableStateOf(false) }
+
+        Column(
+            modifier = Modifier
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = if (isNew) Strings.addWorkout else Strings.editWorkout,
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            // კვირის არჩევანი — იმალება თუ 1 კვირაა
+            if (weeks.size > 1) {
+                Text(Strings.selectWeek, color = Color.Gray, fontSize = 14.sp)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    weeks.forEachIndexed { index, week ->
+                        val isSelected = selectedWeek == index
+                        SuggestionChip(
+                            onClick = { selectedWeek = index },
+                            label = { Text(week) },
+                            colors = SuggestionChipDefaults.suggestionChipColors(
+                                containerColor = if (isSelected) Color(0xFFD4FF33) else Color(0xFF1A1A1A),
+                                labelColor = if (isSelected) Color.Black else Color.White
+                            ),
+                            border = null,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    }
+                }
+            }
+
+            // დღის არჩევანი
+            Text(Strings.selectDay, color = Color.Gray, fontSize = 14.sp)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Strings.dayOfWeek.forEachIndexed { index, day ->
+                    val isSelected = selectedDay == index
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedDay = index },
+                        label = { Text(day) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFFD4FF33),
+                            selectedLabelColor = Color.Black,
+                            labelColor = Color.White,
+                            containerColor = Color(0xFF1A1A1A)
+                        ),
+                        border = null
+                    )
+                }
+            }
+
+            // ვარჯიშის სახელი — dropdown კუნთის ჯგუფით
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = it }
+            ) {
+                OutlinedTextField(
+                    value = exerciseName,
+                    onValueChange = {},
+                    label = { Text(Strings.workoutName) },
+                    isError = nameError,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    readOnly = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    )
+                )
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.background(Color(0xFF1A1A1A))
+                ) {
+                    val grouped = workoutList.groupBy { it.muscleGroup }
+                    grouped.forEach { (group, items) ->
+                        if (group.isNotBlank()) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = group,
+                                        color = Color(0xFFD4FF33),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                },
+                                onClick = {},
+                                enabled = false
+                            )
+                            HorizontalDivider(color = Color(0xFF2A2A2A))
+                        }
+                        items.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text(item.name, color = Color.White) },
+                                onClick = {
+                                    exerciseName = item.name
+                                    muscleGroup = item.muscleGroup
+                                    imageUri = item.imageUri  // ← დაამატე
+                                    comment = item.comment    // ← დაამატე
+                                    nameError = false
+                                    expanded = false
+                                },
+                                modifier = Modifier.padding(start = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // კუნთის ჯგუფი (read-only)
+            OutlinedTextField(
+                value = muscleGroup,
+                onValueChange = {},
+                label = { Text(Strings.muscleGroupLabel, color = Color.Gray) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false,
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = Color.White,
+                    disabledLabelColor = Color.Gray,
+                    disabledBorderColor = Color(0xFF555555)
+                )
+            )
+
+            // სეტები, რეპები, წონა
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = actualSets,
+                    onValueChange = { if (it.all { c -> c.isDigit() }) { actualSets = it; setsError = false } },
+                    label = { Text(Strings.sets) },
+                    isError = setsError,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    )
+                )
+                OutlinedTextField(
+                    value = actualReps,
+                    onValueChange = { if (it.all { c -> c.isDigit() }) { actualReps = it; repsError = false } },
+                    label = { Text(Strings.reps) },
+                    isError = repsError,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    )
+                )
+                OutlinedTextField(
+                    value = actualWeight,
+                    onValueChange = {
+                        if (it.all { c -> c.isDigit() || c == '.' } && it.count { c -> c == '.' } <= 1) {
+                            actualWeight = it; weightError = false
+                        }
+                    },
+                    label = { Text(Strings.kg) },
+                    isError = weightError,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    nameError = exerciseName.isBlank()
+                    setsError = actualSets.isBlank()
+                    repsError = actualReps.isBlank()
+                    weightError = actualWeight.isBlank()
+
+                    if (!nameError && !setsError && !repsError && !weightError) {
+                        onSave(
+                            exercise.copy(
+                                exerciseName = exerciseName,
+                                sets = actualSets.toIntOrNull() ?: 0,
+                                reps = actualReps.toIntOrNull() ?: 0,
+                                exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
+                                weekIndex = selectedWeek,
+                                dayOfWeek = selectedDay,
+                                muscleGroup = muscleGroup,
+                                comment = comment,       // ← დაამატე
+                                imageUri = imageUri      // ← დაამატე
+                            )
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    Strings.save,
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 25.sp,
+                    fontFamily = Strings.fontFamily
+                )
+            }
+
+            if (!isNew) {
+                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+                    Text(Strings.delete, color = Color.Red)
+                }
+            }
+        }
+    }
+
 
     // ახალი Composable დაამატე:
     @Composable
@@ -366,13 +665,35 @@
         selectedDay: Int,
         onDayChange: (Int) -> Unit,
         onEditClick: (MealEntry) -> Unit,
+        onDeleteClick: (MealEntry) -> Unit,
+        todayExercises: List<WorkoutPlanEntry> = emptyList(),
+        sharedPref: android.content.SharedPreferences? = null
     ) {
         val filteredItems = items.filter { it.dayIndex == selectedDay }
 
-        // დავაჯგუფოთ eatingTime-ის მიხედვით
         val grouped = filteredItems
-            .groupBy { it.eatingTime }
+            .groupBy { entry ->
+                val index = entry.eatingTime.toIntOrNull()
+                if (index != null && index >= 0 && index < Strings.timeOfDay.size) {
+                    Strings.timeOfDay[index]
+                } else entry.eatingTime
+            }
             .filter { it.key.isNotBlank() }
+
+        val totalCalories = filteredItems.sumOf { it.totalCalories }
+
+        // სამიზნე კალორიები SharedPreferences-დან
+        val hasWorkout = todayExercises.isNotEmpty()
+        val targetCalories = sharedPref?.let {
+            val key = if (hasWorkout) "target_workout" else "target_rest"
+            it.getString(key, "0")?.toDoubleOrNull()?.toInt() ?: 0
+        } ?: 0
+
+        val caloriesColor = when {
+            targetCalories <= 0 -> Color.White
+            totalCalories > targetCalories -> Color.Red
+            else -> Color(0xFF4CAF50)
+        }
 
         Column(modifier = Modifier.fillMaxSize()) {
             DayPicker(selectedDay = selectedDay, onDaySelected = onDayChange)
@@ -387,11 +708,10 @@
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = PaddingValues(bottom = 2.dp)
                 ) {
                     grouped.forEach { (time, entries) ->
-                        // ჯგუფის სათაური
                         item {
                             Text(
                                 text = time,
@@ -401,46 +721,58 @@
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                             )
                         }
-                        // ჯგუფის ელემენტები
-                        items(entries.size) { index ->
+                        items(entries, key = { it.id }) { food ->
                             FoodItemItem(
-                                food = entries[index],
-                                onEdit = { onEditClick(entries[index]) }
+                                food = food,
+                                onEdit = { onEditClick(food) },
+                                onDelete = { onDeleteClick(food) }
                             )
                         }
-                        // გამყოფი ხაზი ჯგუფებს შორის
                         item {
                             HorizontalDivider(
                                 color = Color(0xFF2A2A2A),
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
                         }
-
                     }
                 }
+            }
 
-//                if (isFood && calories > 0) {
-//                    Spacer(modifier = Modifier.height(8.dp))
-//                    Row(
-//                        modifier = Modifier.fillMaxWidth(),
-//                        horizontalArrangement = Arrangement.SpaceBetween,
-//                        verticalAlignment = Alignment.CenterVertically
-//                    ) {
-//                        Text(
-//                            text = Strings.foodToTalCalories,
-//                            fontFamily = Strings.fontFamily,
-//                            color = Color(0xFFD4FF33),
-//                            fontSize = 14.sp,
-//                            fontWeight = FontWeight.Bold
-//                        )
-//                        Text(
-//                            text = "${formatValue(calories)} ${Strings.calories}",
-//                            color = Color(0xFFD4FF33),
-//                            fontSize = 14.sp,
-//                            fontWeight = FontWeight.Bold
-//                        )
-//                    }
-//                }
+            // ჯამური კალორიები — ქვედა ბოლოში
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 0.dp, vertical = 0.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = Strings.foodToTalCalories,
+                        color = Color.Yellow,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "${totalCalories.toInt()} ${Strings.calories}",
+                            color = caloriesColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (targetCalories > 0) {
+                            Text(
+                                text = "/ $targetCalories ${Strings.calories}",
+                                color = Color.Gray,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -473,36 +805,67 @@
 
         SwipeToDismissBox(
             state = dismissState,
-            modifier = Modifier.padding(vertical = 4.dp),
+            modifier = Modifier.padding(vertical = 0.dp),
             backgroundContent = {
                 SwipeBackground(dismissState)
             }
         ) {
             // შენი ორიგინალი Surface აქ მოდის
             Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {},
+                modifier = Modifier.fillMaxWidth().clickable {},
                 color = Color(0xFF121212),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
-                        Text(
-                            text = "${exercise.exerciseName} / ${exercise.muscleGroup}",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            text = "${exercise.sets} ${Strings.sets} • ${exercise.reps} ${Strings.reps} • ${exercise.exerciseWeight} ${Strings.kg}",
-                            color = Color.Gray,
-                            fontSize = 14.sp
-                        )
+                    // მარცხენა: სურათი + სახელი + კომენტარი
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (exercise.imageUri != null) {
+                            AsyncImage(
+                                model = exercise.imageUri,
+                                contentDescription = null,
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(6.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = exercise.exerciseName,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            if (exercise.comment.isNotBlank()) {
+                                Text(
+                                    text = exercise.comment,
+                                    color = Color.Gray.copy(alpha = 0.7f),
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+                    }
+
+                    // მარჯვენა: მისვლა / გამეორება / წონა
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(Strings.sets, color = Color(0xFFD4FF33), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("${exercise.sets}", color = Color.White, fontSize = 10.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(Strings.reps, color = Color.Magenta, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("${exercise.reps}", color = Color.White, fontSize = 10.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(Strings.kg, color = Color.Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("${exercise.exerciseWeight}", color = Color.White, fontSize = 10.sp)
+                        }
                     }
                 }
             }
@@ -549,204 +912,6 @@
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun EditExerciseContent(
-        viewModel: CatalogViewModel = viewModel(),
-        exercise: WorkoutPlanEntry,
-        isNew: Boolean = false,
-        onDismiss: () -> Unit,
-        onSave: (WorkoutPlanEntry) -> Unit,
-        onDelete: () -> Unit
-    ) {
-        var expanded by remember { mutableStateOf(false) }
-        val workoutList by viewModel.workoutNames.collectAsState(initial = emptyList())
-
-        // მონაცემების State
-        var exerciseName by remember { mutableStateOf(exercise.exerciseName) }
-        var actualSets by remember { mutableStateOf(if (exercise.sets == 0) "" else exercise.sets.toString()) }
-        var actualReps by remember { mutableStateOf(if (exercise.reps == 0) "" else exercise.reps.toString()) }
-        var actualWeight by remember { mutableStateOf(if (exercise.exerciseWeight == 0.0) "" else exercise.exerciseWeight.toString()) }
-
-        // ახალი: კვირის და დღის State
-        var selectedWeek by remember { mutableIntStateOf(exercise.weekIndex) }
-        var selectedDay by remember { mutableIntStateOf(exercise.dayOfWeek) }
-
-        // Error State-ები
-        var nameError by remember { mutableStateOf(false) }
-        var setsError by remember { mutableStateOf(false) }
-        var repsError by remember { mutableStateOf(false) }
-        var weightError by remember { mutableStateOf(false) }
-
-        //val daysOfWeek = listOf("ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი")
-
-        Column(
-            modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = 0.dp)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            Text(
-                text = if (isNew) Strings.addWorkout else Strings.editWorkout,
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            // --- კვირის არჩევანი ---
-            Text(Strings.selectWeek, color = Color.Gray, fontSize = 14.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Strings.weekA, Strings.weekB).forEachIndexed { index, title ->
-                    val isSelected = selectedWeek == index
-                    SuggestionChip(
-                        onClick = { selectedWeek = index },
-                        label = { Text(title) },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = if (isSelected) Color(0xFFD4FF33) else Color(0xFF1A1A1A),
-                            labelColor = if (isSelected) Color.Black else Color.White
-                        ),
-                        border = null,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                }
-            }
-
-            // --- დღის არჩევანი ---
-            Text(Strings.selectDay, color = Color.Gray, fontSize = 14.sp)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Strings.dayOfWeek.forEachIndexed { index, day ->
-                    val isSelected = selectedDay == index
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedDay = index },
-                        label = { Text(day) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFD4FF33),
-                            selectedLabelColor = Color.Black,
-                            labelColor = Color.White,
-                            containerColor = Color(0xFF1A1A1A)
-                        ),
-                        border = null
-                    )
-                }
-            }
-
-            // --- ვარჯიშის სახელი (Dropdown) ---
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { expanded = it }
-            ) {
-                OutlinedTextField(
-                    value = exerciseName,
-                    onValueChange = { exerciseName = it; nameError = false },
-                    label = { Text(Strings.workoutName) },
-                    isError = nameError,
-                    modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    readOnly = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
-                )
-                ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    modifier = Modifier.background(Color(0xFF1A1A1A))
-                ) {
-                    workoutList.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item.name, color = Color.White) },
-                            onClick = {
-                                exerciseName = item.name
-                                nameError = false
-                                expanded = false
-                            }
-                        )
-                    }
-                }
-            }
-
-            // --- სეტები, რეპები, წონა ---
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = actualSets,
-                    onValueChange = { if (it.all { c -> c.isDigit() }) { actualSets = it; setsError = false } },
-                    label = { Text(Strings.sets) },
-                    isError = setsError,
-                    modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                )
-
-                OutlinedTextField(
-                    value = actualReps,
-                    onValueChange = { if (it.all { c -> c.isDigit() }) { actualReps = it; repsError = false } },
-                    label = { Text(Strings.reps) },
-                    isError = repsError,
-                    modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                )
-
-                OutlinedTextField(
-                    value = actualWeight,
-                    onValueChange = { if (it.all { c -> c.isDigit() || c == '.' } && it.count { c -> c == '.' } <= 1) { actualWeight = it; weightError = false } },
-                    label = { Text(Strings.kg) },
-                    isError = weightError,
-                    modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
-            }
-
-            Spacer( modifier = Modifier.height(10.dp))
-
-            // --- შენახვის ღილაკი ---
-            Button(
-                onClick = {
-                    nameError = exerciseName.isBlank()
-                    setsError = actualSets.isBlank()
-                    repsError = actualReps.isBlank()
-                    weightError = actualWeight.isBlank()
-
-                    if (!nameError && !setsError && !repsError && !weightError) {
-                        // მნიშვნელობების გადაცემა მოდელზე
-                        val updatedExercise = exercise.copy(
-                            exerciseName = exerciseName,
-                            sets = actualSets.toIntOrNull() ?: 0,
-                            reps = actualReps.toIntOrNull() ?: 0,
-                            exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
-                            weekIndex = selectedWeek,
-                            dayOfWeek = selectedDay
-                        )
-
-                        onSave(updatedExercise)
-                    }
-
-                },
-
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(Strings.save,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 25.sp,
-                    fontFamily = Strings.fontFamily)
-            }
-
-            // წაშლის ღილაკი (მხოლოდ რედაქტირებისას)
-            if (!isNew) {
-                TextButton(
-                    onClick = onDelete,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(Strings.delete, color = Color.Red)
-                }
-            }
-        }
-    }
-
 
     @Composable
     fun DayPicker(selectedDay: Int, onDaySelected: (Int) -> Unit) {
@@ -784,7 +949,7 @@
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(43.dp)
                 .background(Color(0xFF1A1A1A), RoundedCornerShape(100.dp))
                 .padding(4.dp)
         ) {
@@ -808,6 +973,7 @@
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleLarge,
                         fontFamily = Strings.fontFamily
+               //         fontSize = 30.sp
                     )
                 }
             }
@@ -831,67 +997,141 @@
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun FoodItemItem(
         food: MealEntry,
-        onEdit: () -> Unit
+        onEdit: () -> Unit,
+        onDelete: () -> Unit
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-                .clickable { onEdit() },
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(food.foodName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text(
-                        text = if (food.quantity > 0) {
-                            " ${food.quantity} ${Strings.piece}"
-                        } else run {
-                            "${food.grams} ${Strings.gr}"
-                        },
-                        color = Color.Gray,
-                        fontSize = 14.sp
-                    )
+        var showFullImage by remember { mutableStateOf(false) }
+
+        val dismissState = rememberSwipeToDismissBoxState(
+            confirmValueChange = { value ->
+                when (value) {
+                    SwipeToDismissBoxValue.EndToStart -> { onDelete(); false }
+                    SwipeToDismissBoxValue.StartToEnd -> { onEdit(); false }
+                    else -> false
                 }
+            }
+        )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SwipeToDismissBox(
+            state = dismissState,
+            backgroundContent = {
+                val direction = dismissState.dismissDirection
+                val color = when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> Color(0xFFD4FF33)
+                    SwipeToDismissBoxValue.EndToStart -> Color.Red
+                    else -> Color.Transparent
+                }
+                val alignment = if (direction == SwipeToDismissBoxValue.StartToEnd)
+                    Alignment.CenterStart else Alignment.CenterEnd
+                val icon = if (direction == SwipeToDismissBoxValue.StartToEnd)
+                    Icons.Default.Edit else Icons.Default.Delete
 
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        MacroMiniInfo(Strings.protein, food.protein, Color(0xFFD4FF33))
-                        Text(
-                            text = (food.protein * 4).toString(),
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        MacroMiniInfo(Strings.fat, food.fat, Color.Magenta)
-                        Text(
-                            text = (food.fat * 9).toString(),
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        MacroMiniInfo(Strings.carbs, food.carbs, Color.Cyan)
-                        Text(
-                            text = (food.carbs * 4).toString(),
-                            color = Color.White,
-                            fontSize = 12.sp
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(color)
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = alignment
+                ) {
+                    if (direction != SwipeToDismissBoxValue.Settled) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (direction == SwipeToDismissBoxValue.StartToEnd)
+                                Color.Black else Color.White
                         )
                     }
                 }
             }
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 0.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        // ფოტო — კლიკზე სრულ ზომაში
+                        if (food.imageUri != null) {
+                            AsyncImage(
+                                model = food.imageUri,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .clickable { showFullImage = true },
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+
+                        Column {
+                            Text(
+                                food.foodName,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                            Text(
+                                text = if (food.quantity > 0) "${food.quantity} ${Strings.piece}"
+                                else "${food.grams} ${Strings.gr}",
+                                color = Color.Gray,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            MacroMiniInfo(Strings.protein, food.protein, Color(0xFFD4FF33))
+                            Text("${(food.protein * 4).toInt()}", color = Color.White, fontSize = 12.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            MacroMiniInfo(Strings.fat, food.fat, Color.Magenta)
+                            Text("${(food.fat * 9).toInt()}", color = Color.White, fontSize = 12.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            MacroMiniInfo(Strings.carbs, food.carbs, Color.Cyan)
+                            Text("${(food.carbs * 4).toInt()}", color = Color.White, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ფოტოს სრული ზომა
+        if (showFullImage && food.imageUri != null) {
+            AlertDialog(
+                onDismissRequest = { showFullImage = false },
+                containerColor = Color.Black,
+                text = {
+                    AsyncImage(
+                        model = food.imageUri,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                        contentScale = ContentScale.Fit
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showFullImage = false }) {
+                        Text(Strings.close, color = Color.White)
+                    }
+                }
+            )
         }
     }
 
@@ -917,20 +1157,36 @@
         val foodList by viewModel.foodNames.collectAsState(initial = emptyList())
 
         var name by remember { mutableStateOf(existingEntry?.foodName ?: "") }
-        var quantity by remember { mutableStateOf(existingEntry?.quantity?.toString() ?: "") }
-        var grams by remember { mutableStateOf(existingEntry?.grams?.toString() ?: "") }
+        var quantity by remember { mutableStateOf(existingEntry?.quantity?.takeIf { it > 0 }?.toString() ?: "") }
+        var grams by remember { mutableStateOf(existingEntry?.grams?.takeIf { it > 0 }?.toString() ?: "") }
         var protein by remember { mutableStateOf(existingEntry?.protein?.toString() ?: "") }
         var fat by remember { mutableStateOf(existingEntry?.fat?.toString() ?: "") }
         var carbs by remember { mutableStateOf(existingEntry?.carbs?.toString() ?: "") }
+        var imageUri by remember { mutableStateOf(existingEntry?.imageUri) }
 
         var productNameError by remember { mutableStateOf(false) }
         var eatingTimeError by remember { mutableStateOf(false) }
         var measurementError by remember { mutableStateOf(false) }
 
         var timeExpanded by remember { mutableStateOf(false) }
-        var selectedTime by remember { mutableStateOf(existingEntry?.eatingTime ?: "") }
 
-        // რედაქტირებისას baseProduct-ს ვპოულობთ სახელით
+        // eatingTime index-დან ენის მიხედვით სახელის გადაყვანა
+        var selectedTime by remember {
+            mutableStateOf(
+                existingEntry?.eatingTime?.toIntOrNull()?.let {
+                    Strings.timeOfDay.getOrNull(it)
+                } ?: existingEntry?.eatingTime ?: ""
+            )
+        }
+
+        // ენის შეცვლისას selectedTime განახლება
+        LaunchedEffect(LanguageConfig.currentLanguage) {
+            val index = existingEntry?.eatingTime?.toIntOrNull()
+            if (index != null) {
+                selectedTime = Strings.timeOfDay.getOrNull(index) ?: selectedTime
+            }
+        }
+
         var baseProduct by remember {
             mutableStateOf(
                 if (existingEntry != null)
@@ -939,14 +1195,13 @@
             )
         }
 
-        // baseProduct-ის პოვნა რედაქტირებისას (foodList-ი async-ად იტვირთება)
         LaunchedEffect(foodList, existingEntry) {
             if (existingEntry != null && baseProduct == null) {
                 baseProduct = foodList.find { it.name == existingEntry.foodName }
+                // macro-ები არ განახლდეს — ბაზის მონაცემები დარჩეს
             }
         }
 
-        // გრამი თუ რაოდენობა უნდა მივუთითოთ
         val useGrams = baseProduct?.let { it.weight > 0 } ?: true
         val useQuantity = baseProduct?.let { it.weight <= 0 && it.quantity > 0 } ?: false
 
@@ -1024,11 +1279,10 @@
                                     onClick = {
                                         name = item.name
                                         baseProduct = item
+                                        imageUri = item.imageUri
                                         productNameError = false
-                                        // გრამი და რაოდენობა ავტომატურად არ შეივსოს
                                         grams = ""
                                         quantity = ""
-                                        // macro-ები default მნიშვნელობებით
                                         protein = "%.1f".format(item.protein)
                                         fat = "%.1f".format(item.fat)
                                         carbs = "%.1f".format(item.carbs)
@@ -1070,7 +1324,7 @@
                             onDismissRequest = { timeExpanded = false },
                             modifier = Modifier.background(Color(0xFF1A1A1A))
                         ) {
-                            Strings.timeOfDay.forEach { item ->
+                            Strings.timeOfDay.forEachIndexed { index, item ->
                                 DropdownMenuItem(
                                     text = { Text(item, color = Color.White) },
                                     onClick = {
@@ -1085,13 +1339,12 @@
 
                     // 3. გრამი და რაოდენობა
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // გრამი
                         OutlinedTextField(
                             value = grams,
                             onValueChange = {
                                 grams = it
                                 measurementError = false
-                                updateMacros(it, quantity)
+                                if (baseProduct != null) updateMacros(it, quantity)
                             },
                             label = {
                                 Text(buildAnnotatedString {
@@ -1103,7 +1356,6 @@
                             },
                             isError = measurementError && useGrams,
                             modifier = Modifier.weight(1f),
-                            // enabled: გრამი ჩართულია თუ useGrams ან baseProduct null-ია
                             enabled = useGrams,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
@@ -1114,13 +1366,12 @@
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                         )
 
-                        // რაოდენობა
                         OutlinedTextField(
                             value = quantity,
                             onValueChange = {
                                 quantity = it
                                 measurementError = false
-                                updateMacros(grams, it)
+                                if (baseProduct != null) updateMacros(grams, it)
                             },
                             label = {
                                 Text(buildAnnotatedString {
@@ -1132,7 +1383,6 @@
                             },
                             isError = measurementError && useQuantity,
                             modifier = Modifier.weight(1f),
-                            // enabled: რაოდენობა ჩართულია მხოლოდ useQuantity-ზე
                             enabled = useQuantity,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
@@ -1144,7 +1394,7 @@
                         )
                     }
 
-                    // 4. მაკროები (readOnly)
+                    // 4. მაკროები
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         MacroField(label = Strings.protein, value = protein, modifier = Modifier.weight(1f))
                         MacroField(label = Strings.fat, value = fat, modifier = Modifier.weight(1f))
@@ -1187,16 +1437,26 @@
                                     (useQuantity && quantity.isBlank())
 
                             if (!productNameError && !eatingTimeError && !measurementError) {
+                                // index შენახვა
+                                val timeIndex = Strings.timeOfDay.indexOf(selectedTime)
+                                    .takeIf { it >= 0 } ?: 0
+
+                                val totalCal = (protein.toDoubleOrNull() ?: 0.0) * 4 +
+                                        (fat.toDoubleOrNull() ?: 0.0) * 9 +
+                                        (carbs.toDoubleOrNull() ?: 0.0) * 4
+
                                 val entry = MealEntry(
                                     id = existingEntry?.id ?: 0,
-                                    dayIndex = existingEntry?.dayIndex ?: currentDayIndex,  // ← შეცვალე
+                                    dayIndex = existingEntry?.dayIndex ?: currentDayIndex,
                                     foodName = name,
-                                    eatingTime = selectedTime,
+                                    eatingTime = timeIndex.toString(),
                                     quantity = quantity.toIntOrNull() ?: 0,
                                     grams = grams.toDoubleOrNull() ?: 0.0,
                                     protein = protein.toDoubleOrNull() ?: 0.0,
                                     fat = fat.toDoubleOrNull() ?: 0.0,
-                                    carbs = carbs.toDoubleOrNull() ?: 0.0
+                                    carbs = carbs.toDoubleOrNull() ?: 0.0,
+                                    imageUri = imageUri,
+                                    totalCalories = totalCal
                                 )
                                 onSave(entry)
                             }
@@ -1220,7 +1480,7 @@
             onValueChange = { },
             label = { Text(label, style = MaterialTheme.typography.bodySmall) },
             modifier = modifier,
-            enabled = false,  // ← enabled=false უფრო надежно-ა readOnly-ზე
+            enabled = false,
             colors = OutlinedTextFieldDefaults.colors(
                 disabledTextColor = Color.White,
                 disabledLabelColor = Color.Gray,

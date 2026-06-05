@@ -258,8 +258,8 @@ fun CalendarViewSwitcher(isMonthView: Boolean, onViewChange: (Boolean) -> Unit) 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .background(Color(0xFF1A1A1A), RoundedCornerShape(12.dp))
+            .height(43.dp)
+            .background(Color(0xFF1A1A1A), RoundedCornerShape(100.dp))
             .padding(4.dp)
     ) {
         listOf(Strings.month, Strings.week).forEach { view ->
@@ -268,12 +268,16 @@ fun CalendarViewSwitcher(isMonthView: Boolean, onViewChange: (Boolean) -> Unit) 
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(100.dp))
                     .background(if (isSelected) Color(0xFFD4FF33) else Color.Transparent)
                     .clickable { onViewChange(view == Strings.month) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(view, color = if (isSelected) Color.Black else Color.Gray, fontWeight = FontWeight.Bold)
+                Text(view,
+                    color = if (isSelected) Color.Black else Color.Gray,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = Strings.fontFamily)
             }
         }
     }

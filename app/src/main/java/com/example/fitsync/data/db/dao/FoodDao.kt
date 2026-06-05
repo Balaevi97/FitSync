@@ -1,9 +1,13 @@
+package com.example.fitsync.data.db.dao
+
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.example.fitsync.data.db.entry.FoodListEntry
+import com.example.fitsync.data.db.entry.MealEntry
 import kotlinx.coroutines.flow.Flow
 
 @Dao

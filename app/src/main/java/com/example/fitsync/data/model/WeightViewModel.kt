@@ -26,4 +26,13 @@ class WeightViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
     }
+
+    fun saveWeightForDate(date: LocalDate, weight: Double) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val existing = dao.getForDate(date)
+            if (existing == null) {
+                dao.insertWeight(WeightEntry(date = date, weight = weight))
+            }
+        }
+    }
 }

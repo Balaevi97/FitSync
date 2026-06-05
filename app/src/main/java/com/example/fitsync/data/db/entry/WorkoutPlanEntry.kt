@@ -19,5 +19,7 @@ data class WorkoutPlanEntry(
     val reps: Int,
     val muscleGroup: String = "",
     val dayOfWeek: Int = 0,
+    val comment: String = "",
+    val imageUri: String? = null,
     val date: Long
 )
