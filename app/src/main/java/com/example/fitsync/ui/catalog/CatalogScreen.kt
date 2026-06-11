@@ -14,20 +14,32 @@
     import androidx.compose.foundation.shape.CircleShape
     import androidx.compose.foundation.shape.RoundedCornerShape
     import androidx.compose.foundation.text.KeyboardOptions
+    import androidx.compose.animation.AnimatedVisibility
+    import androidx.compose.animation.expandVertically
+    import androidx.compose.animation.shrinkVertically
     import androidx.compose.foundation.verticalScroll
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.filled.Add
     import androidx.compose.material.icons.filled.AddAPhoto
+    import androidx.compose.material.icons.filled.Close
     import androidx.compose.material.icons.filled.Delete
     import androidx.compose.material.icons.filled.Edit
+    import androidx.compose.material.icons.filled.Search
     import androidx.compose.material3.*
     import androidx.compose.runtime.Composable
     import androidx.compose.runtime.collectAsState
     import androidx.compose.runtime.getValue
     import androidx.compose.runtime.mutableIntStateOf
     import androidx.compose.runtime.mutableStateOf
+    import androidx.compose.foundation.gestures.detectTapGestures
+    import androidx.compose.runtime.LaunchedEffect
     import androidx.compose.runtime.remember
     import androidx.compose.runtime.setValue
+    import androidx.compose.ui.focus.FocusRequester
+    import androidx.compose.ui.focus.focusRequester
+    import androidx.compose.ui.input.pointer.pointerInput
+    import androidx.compose.ui.platform.LocalFocusManager
+    import androidx.compose.ui.text.input.ImeAction
     import androidx.compose.ui.Alignment
     import androidx.compose.ui.Modifier
     import androidx.compose.ui.draw.clip
@@ -40,10 +52,10 @@
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
     import coil.compose.AsyncImage
-    import com.example.fitsync.Header
+    import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.FoodListEntry
-    import com.example.fitsync.data.model.CatalogViewModel
-    import com.example.fitsync.data.model.WorkoutViewModel
+    import com.example.fitsync.ui.catalog.CatalogViewModel
+    import com.example.fitsync.ui.plan.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import com.example.fitsync.util.Strings.getMuscleGroupDisplayName
 
@@ -58,26 +70,46 @@
         val foodNames by viewModel.foodNames.collectAsState(initial = emptyList())
         val workoutNames by viewModel.workoutNames.collectAsState(initial = emptyList())
 
+        var searchQuery by remember { mutableStateOf("") }
+        var showSearch by remember { mutableStateOf(false) }
         var showEditDialog by remember { mutableStateOf(false) }
         var itemToEdit by remember { mutableStateOf<Any?>(null) }
 
         Scaffold(
             containerColor = Color.Black,
             floatingActionButton = {
-                FloatingActionButton(
-                    onClick = {
-                        itemToEdit = null
-                        showEditDialog = true
-                    },
-                    containerColor = Color(0xFFD4FF33)
-                ) { Icon(Icons.Default.Add, contentDescription = null, tint = Color.Black) }
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SmallFloatingActionButton(
+                        onClick = {
+                            showSearch = !showSearch
+                            if (!showSearch) searchQuery = ""
+                        },
+                        containerColor = Color(0xFF2A2A2A),
+                        shape = CircleShape
+                    ) {
+                        Icon(
+                            imageVector = if (showSearch) Icons.Default.Close else Icons.Default.Search,
+                            contentDescription = null,
+                            tint = if (showSearch) Color.Red else Color(0xFFD4FF33)
+                        )
+                    }
+                    FloatingActionButton(
+                        onClick = { itemToEdit = null; showEditDialog = true },
+                        containerColor = Color(0xFFD4FF33),
+                        shape = CircleShape
+                    ) { Icon(Icons.Default.Add, contentDescription = null, tint = Color.Black) }
+                }
             }
         ) { padding ->
+            val focusManager = LocalFocusManager.current
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(0.dp)
+                    .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
                     .padding(horizontal = 5.dp)
             ) {
                 Header(
@@ -86,20 +118,43 @@
                 )
 
                 PlanTabSwitcher(selectedTab = selectedTab,
-                                onTabSelected = { selectedTab = it
-                                                itemToEdit = null}
+                                onTabSelected = { selectedTab = it; searchQuery = ""; showSearch = false; itemToEdit = null }
                 )
+
+                AnimatedVisibility(
+                    visible = showSearch,
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
+                ) {
+                    val focusRequester = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+                    Column {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        CatalogSearchBar(
+                            query = searchQuery,
+                            onQueryChange = { searchQuery = it },
+                            placeholder = if (selectedTab == 0) Strings.workoutName else Strings.nutritionProductName,
+                            focusRequester = focusRequester
+                        )
+                    }
+                }
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                     contentPadding = PaddingValues(top = 0.dp, bottom = 80.dp)
                 ) {
-                    val currentList = if (selectedTab == 0) workoutNames else foodNames
+                    val filteredWorkouts = workoutNames.filter {
+                        it.name.contains(searchQuery, ignoreCase = true)
+                    }
+                    val filteredFoods = foodNames.filter {
+                        it.name.contains(searchQuery, ignoreCase = true)
+                    }
 
                     if (selectedTab == 0) {
                         // ვარჯიში — კუნთის ჯგუფით დაჯგუფება
-                        val grouped = (currentList as List<WorkoutListEntry>)
+                        val grouped = filteredWorkouts
                             .groupBy { getMuscleGroupDisplayName(it.muscleGroup) }
 
                         grouped.forEach { (group, items) ->
@@ -132,7 +187,7 @@
                         }
                     } else {
                         // საკვები — ჩვეულებრივი სია
-                        items(foodNames, key = { it.hashCode() }) { item ->
+                        items(filteredFoods, key = { it.hashCode() }) { item ->
                             CatalogItemCard(
                                 name = item.name,
                                 imageUri = item.imageUri,
@@ -737,6 +792,41 @@
                     Text(Strings.cancel, color = Color.Gray)
                 }
             }
+        )
+    }
+
+    @Composable
+    fun CatalogSearchBar(
+        query: String,
+        onQueryChange: (String) -> Unit,
+        placeholder: String,
+        focusRequester: FocusRequester = remember { FocusRequester() }
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+            singleLine = true,
+            placeholder = { Text(placeholder, color = Color.Gray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray)
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Default.Close, contentDescription = null, tint = Color.Gray)
+                    }
+                }
+            },
+            shape = RoundedCornerShape(100.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedBorderColor = Color(0xFFD4FF33),
+                unfocusedBorderColor = Color(0xFF2A2A2A),
+                cursorColor = Color(0xFFD4FF33)
+            ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
         )
     }
 

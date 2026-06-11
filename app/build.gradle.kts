@@ -80,5 +80,4 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation("io.coil-kt:coil-compose:2.5.0")
-    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

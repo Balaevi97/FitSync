@@ -32,11 +32,7 @@ import java.util.Date
         val statisticsHeader: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატისტიკა" else "Statistics"
 
-        val fontFamily: FontFamily = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
-            FontFamily.Serif
-        } else {
-            FontFamily.Serif
-        }
+        val fontFamily = FontFamily.Serif
         val getToday: String
             get() {
                 val date = Date()
@@ -194,6 +190,9 @@ import java.util.Date
         val areYouSure: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების დაბრუნება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
 
+        val exerciseAlreadyExists: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ეს ვარჯიში უკვე დამატებულია ამ დღეს" else "This exercise is already added for this day"
+
         val close: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დახურვა" else "Close"
 
@@ -270,6 +269,15 @@ import java.util.Date
         val litre: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ლ" else "L"
 
+        val waterReminderTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "💧 წყლის შეხსენება" else "💧 Water Reminder"
+
+        fun waterReminderMessage(time: String, amount: String): String =
+            if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "უკვე $time საათია — დალიე $amount ლ წყალი?"
+            else
+                "It's already $time — have you had ${amount}L of water?"
+
         val monthNames: List<String>
             get() {
                 val locale = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
@@ -295,6 +303,28 @@ import java.util.Date
         val targetWorkout: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
                 "სამიზნე (ვარჯიში)" else "Target (Workout)"
+
+        // ენის არჩევის დიალოგი (აპლიკაციის პირველივე გაშვებისას)
+        const val chooseLanguageTitle: String = "აირჩიეთ ენა / Choose your language"
+        const val georgianLanguageName: String = "ქართული"
+        const val englishLanguageName: String = "English"
+
+        // საკუთარი წყლის შეხსენების განრიგი (წონის გვერდი)
+        val customWaterScheduleTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "წყლის შეხსენების განრიგი" else "Water Reminder Schedule"
+
+        val customWaterScheduleEnable: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "შეხსენებების მიღება" else "Get reminders"
+
+        val addTime: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "+ დროის დამატება" else "+ Add time"
+
+        val noCustomTimes: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დაამატე საათი, როცა გინდა შეხსენება" else "Add a time to get reminders"
 
         // muscleGroup სტრინგიდან display სახელი
         fun getMuscleGroupDisplayName(stored: String): String {

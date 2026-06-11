@@ -1,4 +1,4 @@
-package com.example.fitsync
+package com.example.fitsync.ui.components
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
@@ -26,6 +26,8 @@ fun Header(
     subtitle: String = Strings.getToday,
     @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -59,12 +61,12 @@ fun Header(
                 LanguageButton(
                     text = "ქარ",
                     isSelected = LanguageConfig.currentLanguage == AppLanguage.GEORGIAN,
-                    onClick = { LanguageConfig.currentLanguage = AppLanguage.GEORGIAN }
+                    onClick = { LanguageConfig.setLanguage(context, AppLanguage.GEORGIAN) }
                 )
                 LanguageButton(
                     text = "ENG",
                     isSelected = LanguageConfig.currentLanguage == AppLanguage.ENGLISH,
-                    onClick = { LanguageConfig.currentLanguage = AppLanguage.ENGLISH }
+                    onClick = { LanguageConfig.setLanguage(context, AppLanguage.ENGLISH) }
                 )
             }
         }

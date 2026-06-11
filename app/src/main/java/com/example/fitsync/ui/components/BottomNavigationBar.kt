@@ -1,4 +1,4 @@
-package com.example.fitsync
+package com.example.fitsync.ui.components
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar

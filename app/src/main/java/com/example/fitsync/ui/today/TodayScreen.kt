@@ -1,6 +1,5 @@
     package com.example.fitsync.ui.today
 
-    import android.content.Context
     import androidx.compose.foundation.*
     import androidx.compose.foundation.layout.*
 
@@ -11,7 +10,7 @@
     import androidx.compose.ui.graphics.Color
     import androidx.compose.ui.text.font.FontWeight
     import androidx.compose.ui.unit.*
-    import com.example.fitsync.Header
+    import com.example.fitsync.ui.components.Header
 
     import java.time.LocalDate
     import androidx.compose.foundation.lazy.LazyColumn
@@ -30,14 +29,13 @@
     import androidx.compose.runtime.setValue
     import androidx.compose.ui.draw.clip
     import androidx.compose.ui.layout.ContentScale
-    import androidx.compose.ui.platform.LocalContext
     import androidx.compose.ui.text.style.TextAlign
     import androidx.compose.ui.text.style.TextDecoration
     import androidx.lifecycle.viewmodel.compose.viewModel
     import coil.compose.AsyncImage
     import com.example.fitsync.data.db.entry.MealEntry
     import com.example.fitsync.data.db.entry.WorkoutPlanEntry
-    import com.example.fitsync.data.model.WorkoutViewModel
+    import com.example.fitsync.ui.plan.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import com.example.fitsync.util.Strings.getMuscleGroupDisplayName
 

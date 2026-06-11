@@ -1,6 +1,7 @@
     package com.example.fitsync.ui.plan
 
     import android.content.Context
+    import android.widget.Toast
     import androidx.compose.foundation.background
     import androidx.compose.foundation.clickable
     import androidx.compose.foundation.horizontalScroll
@@ -16,8 +17,10 @@
     import androidx.compose.foundation.verticalScroll
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.filled.Add
+    import androidx.compose.material.icons.filled.Close
     import androidx.compose.material.icons.filled.Delete
     import androidx.compose.material.icons.filled.Edit
+    import androidx.compose.material.icons.filled.Search
     import androidx.compose.material3.*
     import androidx.compose.runtime.Composable
     import androidx.compose.runtime.LaunchedEffect
@@ -42,10 +45,10 @@
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
     import coil.compose.AsyncImage
-    import com.example.fitsync.Header
+    import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.WorkoutPlanEntry
-    import com.example.fitsync.data.model.CatalogViewModel
-    import com.example.fitsync.data.model.WorkoutViewModel
+    import com.example.fitsync.ui.catalog.CatalogViewModel
+    import com.example.fitsync.ui.plan.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import kotlin.text.isBlank
     import kotlin.text.toDoubleOrNull
@@ -59,7 +62,6 @@
     fun PlanScreen(
         exercises: SnapshotStateList<WorkoutPlanEntry>,
         nutrition: SnapshotStateList<MealEntry>,
-        nutritionViewModel: CatalogViewModel = viewModel(),
         workoutViewModel: WorkoutViewModel = viewModel(),
         catalogViewModel: CatalogViewModel = viewModel()
     ) {
@@ -258,6 +260,7 @@
                         exercise = editingExercise!!,
                         weeks = weeks,
                         selectedWeekIndex = selectedWeekIndex,
+                        existingExercises = exercises,
                         onDismiss = { showSheet = false },
                         onSave = { updatedEx ->
                             workoutViewModel.addWorkouts(
@@ -301,7 +304,7 @@
                             showFoodDialog = false
                         },
                         onDelete = {
-                            editingMealEntry?.let { nutritionViewModel.deleteFood(it) }
+                            editingMealEntry?.let { catalogViewModel.deleteFood(it) }
                             showFoodDialog = false
                         }
                     )
@@ -409,10 +412,12 @@
         isNew: Boolean = false,
         weeks: List<String>,
         selectedWeekIndex: Int,
+        existingExercises: List<WorkoutPlanEntry>,
         onDismiss: () -> Unit,
         onSave: (WorkoutPlanEntry) -> Unit,
         onDelete: () -> Unit
     ) {
+        val context = LocalContext.current
         var expanded by remember { mutableStateOf(false) }
         val workoutList by viewModel.workoutNames.collectAsState(initial = emptyList())
 
@@ -493,61 +498,75 @@
                 }
             }
 
-            // ვარჯიშის სახელი — dropdown კუნთის ჯგუფით
+            // ვარჯიშის სახელი — searchable dropdown
+            val filteredWorkouts = remember(workoutList, exerciseName) {
+                if (exerciseName.isBlank()) workoutList
+                else workoutList.filter { it.name.contains(exerciseName, ignoreCase = true) }
+            }
             ExposedDropdownMenuBox(
                 expanded = expanded,
                 onExpandedChange = { expanded = it }
             ) {
                 OutlinedTextField(
                     value = exerciseName,
-                    onValueChange = {},
+                    onValueChange = { exerciseName = it; expanded = true; nameError = false },
                     label = { Text(Strings.workoutName) },
                     isError = nameError,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    readOnly = true,
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
+                    trailingIcon = {
+                        if (exerciseName.isNotEmpty()) {
+                            IconButton(onClick = { exerciseName = ""; muscleGroup = ""; expanded = false }) {
+                                Icon(Icons.Default.Close, contentDescription = null, tint = Color.Gray)
+                            }
+                        } else {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White
                     )
                 )
-                ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    modifier = Modifier.background(Color(0xFF1A1A1A))
-                ) {
-                    val grouped = workoutList.groupBy { it.muscleGroup }
-                    grouped.forEach { (group, items) ->
-                        if (group.isNotBlank()) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = group,
-                                        color = Color(0xFFD4FF33),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                },
-                                onClick = {},
-                                enabled = false
-                            )
-                            HorizontalDivider(color = Color(0xFF2A2A2A))
-                        }
-                        items.forEach { item ->
-                            DropdownMenuItem(
-                                text = { Text(item.name, color = Color.White) },
-                                onClick = {
-                                    exerciseName = item.name
-                                    muscleGroup = item.muscleGroup
-                                    imageUri = item.imageUri  // ← დაამატე
-                                    comment = item.comment    // ← დაამატე
-                                    nameError = false
-                                    expanded = false
-                                },
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
+                if (filteredWorkouts.isNotEmpty()) {
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        modifier = Modifier.background(Color(0xFF1A1A1A))
+                    ) {
+                        val grouped = filteredWorkouts.groupBy { it.muscleGroup }
+                        grouped.forEach { (group, items) ->
+                            if (group.isNotBlank()) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = group,
+                                            color = Color(0xFFD4FF33),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    },
+                                    onClick = {},
+                                    enabled = false
+                                )
+                                HorizontalDivider(color = Color(0xFF2A2A2A))
+                            }
+                            items.forEach { item ->
+                                DropdownMenuItem(
+                                    text = { Text(item.name, color = Color.White) },
+                                    onClick = {
+                                        exerciseName = item.name
+                                        muscleGroup = item.muscleGroup
+                                        imageUri = item.imageUri
+                                        comment = item.comment
+                                        nameError = false
+                                        expanded = false
+                                    },
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -621,19 +640,30 @@
                     weightError = actualWeight.isBlank()
 
                     if (!nameError && !setsError && !repsError && !weightError) {
-                        onSave(
-                            exercise.copy(
-                                exerciseName = exerciseName,
-                                sets = actualSets.toIntOrNull() ?: 0,
-                                reps = actualReps.toIntOrNull() ?: 0,
-                                exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
-                                weekIndex = selectedWeek,
-                                dayOfWeek = selectedDay,
-                                muscleGroup = muscleGroup,
-                                comment = comment,       // ← დაამატე
-                                imageUri = imageUri      // ← დაამატე
+                        val isDuplicate = existingExercises.any {
+                            it.id != exercise.id &&
+                                it.weekIndex == selectedWeek &&
+                                it.dayOfWeek == selectedDay &&
+                                it.exerciseName.equals(exerciseName, ignoreCase = true)
+                        }
+
+                        if (isDuplicate) {
+                            Toast.makeText(context, Strings.exerciseAlreadyExists, Toast.LENGTH_SHORT).show()
+                        } else {
+                            onSave(
+                                exercise.copy(
+                                    exerciseName = exerciseName,
+                                    sets = actualSets.toIntOrNull() ?: 0,
+                                    reps = actualReps.toIntOrNull() ?: 0,
+                                    exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
+                                    weekIndex = selectedWeek,
+                                    dayOfWeek = selectedDay,
+                                    muscleGroup = muscleGroup,
+                                    comment = comment,       // ← დაამატე
+                                    imageUri = imageUri      // ← დაამატე
+                                )
                             )
-                        )
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
@@ -1245,14 +1275,18 @@
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
-                    // 1. პროდუქტის არჩევა
+                    // 1. პროდუქტის არჩევა — searchable
+                    val filteredFoods = remember(foodList, name) {
+                        if (name.isBlank()) foodList
+                        else foodList.filter { it.name.contains(name, ignoreCase = true) }
+                    }
                     ExposedDropdownMenuBox(
                         expanded = expanded,
                         onExpandedChange = { expanded = it }
                     ) {
                         OutlinedTextField(
                             value = name,
-                            onValueChange = { },
+                            onValueChange = { name = it; expanded = true; productNameError = false },
                             label = {
                                 Text(buildAnnotatedString {
                                     append(Strings.nutritionProductName)
@@ -1260,35 +1294,45 @@
                                 })
                             },
                             isError = productNameError,
-                            modifier = Modifier.fillMaxWidth().menuAnchor(),
-                            readOnly = true,
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
+                            trailingIcon = {
+                                if (name.isNotEmpty()) {
+                                    IconButton(onClick = { name = ""; baseProduct = null; expanded = false }) {
+                                        Icon(Icons.Default.Close, contentDescription = null, tint = Color.Gray)
+                                    }
+                                } else {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                                }
+                            },
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
                                 unfocusedTextColor = Color.White
                             )
                         )
-                        ExposedDropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                            modifier = Modifier.background(Color(0xFF1A1A1A))
-                        ) {
-                            foodList.forEach { item ->
-                                DropdownMenuItem(
-                                    text = { Text(item.name, color = Color.White) },
-                                    onClick = {
-                                        name = item.name
-                                        baseProduct = item
-                                        imageUri = item.imageUri
-                                        productNameError = false
-                                        grams = ""
-                                        quantity = ""
-                                        protein = "%.1f".format(item.protein)
-                                        fat = "%.1f".format(item.fat)
-                                        carbs = "%.1f".format(item.carbs)
-                                        expanded = false
-                                    }
-                                )
+                        if (filteredFoods.isNotEmpty()) {
+                            ExposedDropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                modifier = Modifier.background(Color(0xFF1A1A1A))
+                            ) {
+                                filteredFoods.forEach { item ->
+                                    DropdownMenuItem(
+                                        text = { Text(item.name, color = Color.White) },
+                                        onClick = {
+                                            name = item.name
+                                            baseProduct = item
+                                            imageUri = item.imageUri
+                                            productNameError = false
+                                            grams = ""
+                                            quantity = ""
+                                            protein = "%.1f".format(item.protein)
+                                            fat = "%.1f".format(item.fat)
+                                            carbs = "%.1f".format(item.carbs)
+                                            expanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -1414,7 +1458,7 @@
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Gray),
                         shape = RoundedCornerShape(100.dp)
                     ) {
-                        Text(Strings.cancel, color = Color.Black, fontSize = 12.sp, maxLines = 1)
+                        Text(Strings.cancel, color = Color.Black, fontSize = 12.sp)
                     }
 
                     if (existingEntry != null && existingEntry.id.toLong() != 0L) {
@@ -1425,7 +1469,7 @@
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
                             shape = RoundedCornerShape(100.dp)
                         ) {
-                            Text(Strings.delete, color = Color.White, fontSize = 12.sp, maxLines = 1)
+                            Text(Strings.delete, color = Color.White, fontSize = 12.sp)
                         }
                     }
 
@@ -1466,7 +1510,7 @@
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
                         shape = RoundedCornerShape(100.dp)
                     ) {
-                        Text(Strings.save, color = Color.Black, fontSize = 12.sp, maxLines = 1)
+                        Text(Strings.save, color = Color.Black, fontSize = 12.sp)
                     }
                 }
             }

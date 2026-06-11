@@ -1,4 +1,4 @@
-package com.example.fitsync.data.model
+package com.example.fitsync.ui.weight
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -11,27 +11,26 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class WeightViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.getDatabase(application)
-    private val dao = db.weightDao()
-    val weightHistory: Flow<List<WeightEntry>> = dao.getWeightHistory()
+    private val weightDao = AppDatabase.getDatabase(application).weightDao()
+    val weightHistory: Flow<List<WeightEntry>> = weightDao.getWeightHistory()
 
     fun saveWeight(weight: Double) {
         viewModelScope.launch(Dispatchers.IO) {
             val today = LocalDate.now()
-            val existing = dao.getForDate(today)  // ← შეამოწმე არსებობს თუ არა
+            val existing = weightDao.getForDate(today)
             if (existing != null) {
-                dao.insertWeight(existing.copy(weight = weight))  // ← განაახლე
+                weightDao.insertWeight(existing.copy(weight = weight))
             } else {
-                dao.insertWeight(WeightEntry(date = today, weight = weight))  // ← ახალი
+                weightDao.insertWeight(WeightEntry(date = today, weight = weight))
             }
         }
     }
 
     fun saveWeightForDate(date: LocalDate, weight: Double) {
         viewModelScope.launch(Dispatchers.IO) {
-            val existing = dao.getForDate(date)
+            val existing = weightDao.getForDate(date)
             if (existing == null) {
-                dao.insertWeight(WeightEntry(date = date, weight = weight))
+                weightDao.insertWeight(WeightEntry(date = date, weight = weight))
             }
         }
     }

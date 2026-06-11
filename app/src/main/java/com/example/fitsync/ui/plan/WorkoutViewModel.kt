@@ -1,4 +1,4 @@
-package com.example.fitsync.data.model
+package com.example.fitsync.ui.plan
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -13,8 +13,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class WorkoutViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.getDatabase(application)
-    private val workoutDao = db.workoutDao()
+    private val workoutDao = AppDatabase.getDatabase(application).workoutDao()
     val allExercises: Flow<List<WorkoutPlanEntry>> = workoutDao.getAllLogs()
 
     fun addWorkouts(
@@ -32,35 +31,35 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             if (existing == null) {
-                // ახალი — id=0, ბაზა ავტომატურად მიანჭებს უნიკალურ id-ს
-                val entry = WorkoutPlanEntry(
-                    date = date,
-                    weekIndex = weekIndex,
-                    exerciseName = exerciseName,
-                    exerciseWeight = actualWeight,
-                    sets = actualSets,
-                    reps = actualReps,
-                    muscleGroup = muscleGroup,
-                    dayOfWeek = dayIndex,
-                    comment = comment,
-                    imageUri = imageUri
+                workoutDao.insertWorkoutLog(
+                    WorkoutPlanEntry(
+                        date = date,
+                        weekIndex = weekIndex,
+                        exerciseName = exerciseName,
+                        exerciseWeight = actualWeight,
+                        sets = actualSets,
+                        reps = actualReps,
+                        muscleGroup = muscleGroup,
+                        dayOfWeek = dayIndex,
+                        comment = comment,
+                        imageUri = imageUri
+                    )
                 )
-                workoutDao.insertWorkoutLog(entry)
             } else {
-                // განახლება — არსებული id-ით
-                val entry = existing.copy(
-                    date = date,
-                    weekIndex = weekIndex,
-                    exerciseName = exerciseName,
-                    exerciseWeight = actualWeight,
-                    sets = actualSets,
-                    reps = actualReps,
-                    muscleGroup = muscleGroup,
-                    dayOfWeek = dayIndex,
-                    comment = comment,
-                    imageUri = imageUri
+                workoutDao.updateWorkoutLog(
+                    existing.copy(
+                        date = date,
+                        weekIndex = weekIndex,
+                        exerciseName = exerciseName,
+                        exerciseWeight = actualWeight,
+                        sets = actualSets,
+                        reps = actualReps,
+                        muscleGroup = muscleGroup,
+                        dayOfWeek = dayIndex,
+                        comment = comment,
+                        imageUri = imageUri
+                    )
                 )
-                workoutDao.updateWorkoutLog(entry)
             }
         }
     }
@@ -83,20 +82,15 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-//    fun getLogsForDate(date: LocalDate): Flow<List<WorkoutLogEntry>> {
-//        val dateLong = date.toEpochDay() * 86400000L
-//        return workoutDao.getLogsForDate(dateLong)
-//    }
     fun getLogsForDate(date: LocalDate): Flow<List<WorkoutLogEntry>> {
         val dateLong = date.toEpochDay() * 86400000L
-        return workoutDao.getWorkoutLogsForDate(dateLong) // ← სწორია?
+        return workoutDao.getWorkoutLogsForDate(dateLong)
     }
 
-    // დღის დაწყებისას გეგმიდან ჩაწეროს
     fun initDayLogs(exercises: List<WorkoutPlanEntry>, date: LocalDate) {
         viewModelScope.launch(Dispatchers.IO) {
             val dateLong = date.toEpochDay() * 86400000L
-            val existing = workoutDao.getLogsForDate(dateLong).first()
+            val existing = workoutDao.getWorkoutLogsForDate(dateLong).first()
             val existingNames = existing.map { it.exerciseName }.toSet()
 
             exercises.forEach { exercise ->
@@ -118,7 +112,6 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // მონიშვნის toggle
     fun toggleCompletion(exerciseName: String, date: LocalDate, currentValue: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val dateLong = date.toEpochDay() * 86400000L

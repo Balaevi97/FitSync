@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import com.example.fitsync.Header
+import com.example.fitsync.ui.components.Header
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -33,7 +33,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitsync.data.db.entry.WorkoutPlanEntry
+import com.example.fitsync.ui.plan.WorkoutViewModel
 import com.example.fitsync.util.Strings
 
 @Composable
@@ -284,10 +287,22 @@ fun CalendarViewSwitcher(isMonthView: Boolean, onViewChange: (Boolean) -> Unit) 
 }
 
 @Composable
-fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutPlanEntry>) {
+fun WorkoutSummaryCard(
+    selectedDate: LocalDate,
+    allExercises: List<WorkoutPlanEntry>,
+    workoutViewModel: WorkoutViewModel = viewModel()
+) {
     val dayOfWeekIndex = (selectedDate.dayOfWeek.value - 1)
 
     val exercisesForDay = allExercises.filter { it.dayOfWeek == dayOfWeekIndex }
+
+    val dayLogs by workoutViewModel.getLogsForDate(selectedDate)
+        .collectAsState(initial = emptyList())
+
+    val completedCount = dayLogs.count { it.isCompleted }
+    val progress = if (dayLogs.isEmpty()) 0f
+        else completedCount.toFloat() / dayLogs.size.toFloat()
+    val progressPercent = (progress * 100).toInt()
 
     Surface(
         color = Color(0xFF121212),
@@ -312,14 +327,14 @@ fun WorkoutSummaryCard(selectedDate: LocalDate, allExercises: List<WorkoutPlanEn
                         .background(Color(0xFFD4FF33))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text("0%", color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("$progressPercent%", color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             LinearProgressIndicator(
-                progress = { 0f },
+                progress = { progress },
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
                 color = Color(0xFFD4FF33),
                 trackColor = Color.DarkGray,
