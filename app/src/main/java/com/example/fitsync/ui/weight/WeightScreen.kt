@@ -1,6 +1,7 @@
     package com.example.fitsync.ui.weight
 
     import android.Manifest
+    import android.app.TimePickerDialog
     import android.content.Context
     import android.widget.Toast
     import androidx.activity.compose.rememberLauncherForActivityResult
@@ -8,6 +9,7 @@
     import androidx.compose.animation.core.animateFloatAsState
     import androidx.compose.animation.core.tween
     import androidx.compose.foundation.background
+    import androidx.compose.foundation.border
     import androidx.compose.foundation.clickable
     import androidx.compose.foundation.gestures.detectTapGestures
     import androidx.compose.foundation.layout.Arrangement
@@ -21,27 +23,41 @@
     import androidx.compose.foundation.layout.fillMaxWidth
     import androidx.compose.foundation.layout.height
     import androidx.compose.foundation.layout.padding
+    import androidx.compose.foundation.layout.size
     import androidx.compose.foundation.layout.width
     import androidx.compose.foundation.lazy.LazyRow
     import androidx.compose.foundation.lazy.items
     import androidx.compose.foundation.lazy.rememberLazyListState
     import androidx.compose.foundation.rememberScrollState
+    import androidx.compose.foundation.shape.CircleShape
     import androidx.compose.foundation.shape.RoundedCornerShape
     import androidx.compose.foundation.text.KeyboardOptions
     import androidx.compose.foundation.verticalScroll
+    import androidx.compose.material.icons.Icons
+    import androidx.compose.material.icons.filled.Check
+    import androidx.compose.material.icons.filled.Delete
+    import androidx.compose.material.icons.filled.Edit
+    import androidx.compose.material3.AlertDialog
     import androidx.compose.material3.Button
     import androidx.compose.material3.ButtonDefaults
     import androidx.compose.material3.Card
     import androidx.compose.material3.CardDefaults
+    import androidx.compose.material3.ExperimentalMaterial3Api
     import androidx.compose.material3.HorizontalDivider
+    import androidx.compose.material3.Icon
     import androidx.compose.material3.MaterialTheme
     import androidx.compose.material3.OutlinedTextField
     import androidx.compose.material3.OutlinedTextFieldDefaults
+    import androidx.compose.material3.SwipeToDismissBox
+    import androidx.compose.material3.SwipeToDismissBoxValue
     import androidx.compose.material3.Text
+    import androidx.compose.material3.TextButton
+    import androidx.compose.material3.rememberSwipeToDismissBoxState
     import androidx.compose.runtime.Composable
     import androidx.compose.runtime.LaunchedEffect
     import androidx.compose.runtime.collectAsState
     import androidx.compose.runtime.getValue
+    import androidx.compose.runtime.key
     import androidx.compose.runtime.mutableIntStateOf
     import androidx.compose.runtime.mutableStateOf
     import androidx.compose.runtime.remember
@@ -60,16 +76,17 @@
     import androidx.compose.ui.unit.dp
     import androidx.compose.ui.unit.sp
     import androidx.lifecycle.viewmodel.compose.viewModel
-    import com.example.fitsync.Header
+    import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.WeightEntry
-    import com.example.fitsync.data.model.WeightViewModel
     import com.example.fitsync.util.LanguageConfig
     import com.example.fitsync.util.Strings
+    import com.example.fitsync.util.WaterReminderScheduler
     import java.time.DayOfWeek
     import java.time.LocalDate
     import java.time.format.DateTimeFormatter
     import java.time.temporal.ChronoUnit
     import java.time.temporal.TemporalAdjusters
+    import java.util.Calendar
 
     // ========================
     // HELPER: Auto-fill missing days
@@ -116,12 +133,6 @@
         var heightError by remember { mutableStateOf(false) }
 
         val today = remember { LocalDate.now() }
-
-        val installDate = remember(context) {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            java.time.Instant.ofEpochMilli(info.firstInstallTime)
-                .atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        }
 
         val permissionLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -182,26 +193,20 @@
                         }
 
                         if (weightInput.isNotEmpty()) {
-                            viewModel.saveWeight(weightInput.toDoubleOrNull() ?: 0.0)
-                            sharedPref.edit().apply {
-                                putString("age", ageInput)
-                                putString("height", heightInput)
-                                apply()
-                            }
-                            weightInput = ""
-                            Toast.makeText(context, "შენახულია", Toast.LENGTH_SHORT).show()
-                        }
-
-                        if (weightInput.isNotEmpty()) {
                             val weight = weightInput.toDoubleOrNull() ?: 0.0
                             val waterLiters = weight * 0.033
 
                             viewModel.saveWeight(weight)
-
-                            // ნოტიფიკაციების დაგეგმვა
-                            WaterReminderScheduler.schedule(context, waterLiters)
+                            sharedPref.edit().apply {
+                                putString("age", ageInput)
+                                putString("height", heightInput)
+                                putFloat("water_liters", waterLiters.toFloat())
+                                apply()
+                            }
+                            WaterReminderScheduler.schedule(context)
 
                             weightInput = ""
+                            Toast.makeText(context, "შენახულია", Toast.LENGTH_SHORT).show()
                         }
                     }
                 )
@@ -226,7 +231,11 @@
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                DynamicsCard(history = history, installDate = installDate)
+                CustomWaterScheduleCard()
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                DynamicsCard(history = history)
 
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -480,6 +489,253 @@
     }
 
     // ========================
+    // CUSTOM WATER REMINDER SCHEDULE CARD
+    // ========================
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun CustomWaterScheduleCard() {
+        val context = LocalContext.current
+        val sharedPref = remember { context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE) }
+
+        var remindersEnabled by remember {
+            mutableStateOf(sharedPref.getBoolean("water_reminder_enabled", false))
+        }
+        var customTimes by remember {
+            mutableStateOf(parseCustomTimes(sharedPref.getString("water_custom_times", "") ?: ""))
+        }
+        var timeIndexToDelete by remember { mutableStateOf<Int?>(null) }
+
+        fun persist(enabled: Boolean, times: List<Pair<Int, Int>>) {
+            sharedPref.edit()
+                .putBoolean("water_reminder_enabled", enabled)
+                .putString("water_custom_times", times.joinToString(",") { "%02d:%02d".format(it.first, it.second) })
+                .apply()
+            WaterReminderScheduler.schedule(context)
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            remindersEnabled = !remindersEnabled
+                            persist(remindersEnabled, customTimes)
+                        },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            Strings.customWaterScheduleTitle,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                        Text(Strings.customWaterScheduleEnable, color = Color.Gray, fontSize = 11.sp)
+                    }
+                    ModernCheckbox(checked = remindersEnabled)
+                }
+
+                if (remindersEnabled) {
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (customTimes.isEmpty()) {
+                        Text(Strings.noCustomTimes, color = Color.Gray, fontSize = 12.sp)
+                    } else {
+                        customTimes.forEachIndexed { index, time ->
+                            key(index) {
+                                WaterTimeRow(
+                                    time = time,
+                                    onEdit = { hour, minute ->
+                                        val updated = customTimes.toMutableList()
+                                        updated[index] = hour to minute
+                                        customTimes = updated
+                                        persist(remindersEnabled, updated)
+                                    },
+                                    onDeleteRequest = { timeIndexToDelete = index }
+                                )
+                            }
+                            HorizontalDivider(color = Color(0xFF2A2A2A))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
+                        onClick = {
+                            val now = Calendar.getInstance()
+                            TimePickerDialog(
+                                context,
+                                { _, hour, minute ->
+                                    val updated = (customTimes + (hour to minute))
+                                        .sortedWith(compareBy({ it.first }, { it.second }))
+                                    customTimes = updated
+                                    persist(remindersEnabled, updated)
+                                },
+                                now.get(Calendar.HOUR_OF_DAY),
+                                now.get(Calendar.MINUTE),
+                                true
+                            ).show()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A)),
+                        shape = RoundedCornerShape(100.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(Strings.addTime, color = Color(0xFFD4FF00), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        if (timeIndexToDelete != null) {
+            AlertDialog(
+                onDismissRequest = { timeIndexToDelete = null },
+                containerColor = Color(0xFF1C1C1E),
+                text = {
+                    Text(Strings.areYouSure, color = Color.Gray)
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val updated = customTimes.toMutableList()
+                            updated.removeAt(timeIndexToDelete!!)
+                            customTimes = updated
+                            persist(remindersEnabled, updated)
+                            timeIndexToDelete = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ) {
+                        Text(Strings.delete, color = Color.White)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { timeIndexToDelete = null }) {
+                        Text(Strings.cancel, color = Color.Gray)
+                    }
+                }
+            )
+        }
+    }
+
+    // ========================
+    // WATER REMINDER TIME ROW (slide to edit / delete)
+    // ========================
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun WaterTimeRow(
+        time: Pair<Int, Int>,
+        onEdit: (hour: Int, minute: Int) -> Unit,
+        onDeleteRequest: () -> Unit
+    ) {
+        val context = LocalContext.current
+        val dismissState = rememberSwipeToDismissBoxState(
+            confirmValueChange = { value ->
+                when (value) {
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        TimePickerDialog(
+                            context,
+                            { _, hour, minute -> onEdit(hour, minute) },
+                            time.first,
+                            time.second,
+                            true
+                        ).show()
+                        false
+                    }
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        onDeleteRequest()
+                        false
+                    }
+                    else -> false
+                }
+            }
+        )
+
+        SwipeToDismissBox(
+            state = dismissState,
+            modifier = Modifier.padding(vertical = 2.dp),
+            enableDismissFromStartToEnd = true,
+            enableDismissFromEndToStart = true,
+            backgroundContent = {
+                val direction = dismissState.dismissDirection
+                val color = when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> Color(0xFFD4FF33)
+                    SwipeToDismissBoxValue.EndToStart -> Color.Red
+                    else -> Color.Transparent
+                }
+
+                val alignment = if (direction == SwipeToDismissBoxValue.StartToEnd)
+                    Alignment.CenterStart else Alignment.CenterEnd
+
+                val icon = if (direction == SwipeToDismissBoxValue.StartToEnd)
+                    Icons.Default.Edit else Icons.Default.Delete
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(color)
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = alignment
+                ) {
+                    if (direction != SwipeToDismissBoxValue.Settled) {
+                        Icon(imageVector = icon, contentDescription = null, tint = Color.Black)
+                    }
+                }
+            },
+            content = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF1C1C1E))
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "%02d:%02d".format(time.first, time.second),
+                        color = Color(0xFFD4FF00),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        )
+    }
+
+    // ========================
+    // MODERN CHECKBOX (TodayScreen-ის სტილით)
+    // ========================
+    @Composable
+    fun ModernCheckbox(checked: Boolean) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(if (checked) Color(0xFFD4FF33) else Color.Transparent)
+                .border(2.dp, if (checked) Color(0xFFD4FF33) else Color.Gray, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checked) {
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.Black)
+            }
+        }
+    }
+
+    private fun parseCustomTimes(stored: String): List<Pair<Int, Int>> {
+        if (stored.isBlank()) return emptyList()
+        return stored.split(",").mapNotNull { entry ->
+            val parts = entry.split(":")
+            val hour = parts.getOrNull(0)?.toIntOrNull()
+            val minute = parts.getOrNull(1)?.toIntOrNull()
+            if (hour != null && minute != null) hour to minute else null
+        }
+    }
+
+    // ========================
     // SMALL INPUT (განახლებული: isError + OutlinedTextFieldDefaults.colors)
     // ========================
     @Composable
@@ -537,7 +793,7 @@
     // DYNAMICS CARD
     // ========================
     @Composable
-    fun DynamicsCard(history: List<WeightEntry>, installDate: LocalDate) {
+    fun DynamicsCard(history: List<WeightEntry>) {
         var selectedTab by remember { mutableIntStateOf(0) }
         val tabs = listOf(Strings.day, Strings.week, Strings.month)
 
@@ -584,7 +840,7 @@
                         Text(Strings.noData, color = Color.Gray)
                     }
                 } else {
-                    WeightBarChart(history = history, periodType = selectedTab, installDate = installDate)
+                    WeightBarChart(history = history, periodType = selectedTab)
                 }
             }
         }
@@ -603,8 +859,7 @@
     // ========================
     fun prepareChartData(
         history: List<WeightEntry>,
-        periodType: Int,
-        installDate: LocalDate
+        periodType: Int
     ): List<ChartBar> {
         if (history.isEmpty()) return emptyList()
         val today = LocalDate.now()
@@ -684,11 +939,10 @@
     @Composable
     fun WeightBarChart(
         history: List<WeightEntry>,
-        periodType: Int,
-        installDate: LocalDate
+        periodType: Int
     ) {
         val chartData = remember(history, periodType, LanguageConfig.currentLanguage) {
-            prepareChartData(history, periodType, installDate)
+            prepareChartData(history, periodType)
         }
 
         val validData = chartData.filter { it.weight > 0 }
@@ -817,15 +1071,4 @@
             )
         }
         HorizontalDivider(color = Color.DarkGray, thickness = 0.5.dp)
-    }
-
-    // ========================
-    // AVERAGE WEIGHT
-    // ========================
-    @Composable
-    fun AverageWeightCard(viewModel: WeightViewModel = viewModel()): String {
-        val history by viewModel.weightHistory.collectAsState(initial = emptyList())
-        val average = if (history.isEmpty()) 0.00
-        else history.map { it.weight }.average()
-        return "%.2f".format(average)
     }

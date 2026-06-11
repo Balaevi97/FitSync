@@ -1,10 +1,7 @@
 package com.example.fitsync.util
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.ui.text.font.FontFamily
     import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.util.Date
     import java.util.Locale
 
@@ -32,11 +29,7 @@ import java.util.Date
         val statisticsHeader: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სტატისტიკა" else "Statistics"
 
-        val fontFamily: FontFamily = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
-            FontFamily.Serif
-        } else {
-            FontFamily.Serif
-        }
+        val fontFamily = FontFamily.Serif
         val getToday: String
             get() {
                 val date = Date()
@@ -72,8 +65,6 @@ import java.util.Date
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშის დამატება" else "Add Workout"
         val reps: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "გამეორ." else "Reps"
-        val edit: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "რედაქტ." else "Edit"
         val emptyList: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სია ცარიელია. დააჭირე + ღილაკს" else "List is empty. Tap + button to add"
         val addToEmptyList: String
@@ -91,20 +82,8 @@ import java.util.Date
                 listOf("Week 1", "Week 2", "Week 3", "Week 4")
             }
 
-        val addWeek: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირის დამატება" else "Add Week"
-
-        val weekName: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირის სახელი" else "Week Name"
-
         val week: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა" else "Week"
-
-        val weekA: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა A" else "Week A"
-
-        val weekB: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კვირა B" else "Week B"
 
         val day: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დღე" else "Day"
@@ -156,9 +135,6 @@ import java.util.Date
         val completion: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "შესრულების %" else "Completion %"
 
-        val startDate: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დაწყ. თარ." else "Start Date"
-
         val piece: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ც." else "P."
 
@@ -188,17 +164,14 @@ import java.util.Date
         val carbs: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნახშ." else "Carbs"
 
-        val nameError: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სავალდებულოა" else "Required"
-
         val areYouSure: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების დაბრუნება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
 
+        val exerciseAlreadyExists: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ეს ვარჯიში უკვე დამატებულია ამ დღეს" else "This exercise is already added for this day"
+
         val close: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დახურვა" else "Close"
-
-        val add: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დამატება" else "Add"
 
         val name: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "დასახელება" else "Name"
@@ -243,21 +216,17 @@ import java.util.Date
         val height: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "სიმაღლე (სმ)" else "Height (cm)"
 
-        val achievementsLog: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ვარჯიშებს ჩაწერ, მიღწევები გაიხსნება!" else "Log workouts to unlock achievements!"
-
         val selectWeek: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე კვირა" else "Select Week"
 
         val selectDay: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე დღე" else "Select Day"
 
+        private val muscleGroupKa = listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი")
+        private val muscleGroupEn = listOf("Biceps", "Triceps", "Chest", "Back", "Abs", "Legs", "Wrist/Forearms", "Shoulders")
+
         val muscleGroup: List<String>
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
-                listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი")
-            } else {
-                listOf("Biceps", "Triceps", "Chest", "Back",  "Abs", "Legs", "Wrist/Forearms","Shoulders")
-            }
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) muscleGroupKa else muscleGroupEn
 
         val comment: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კომენტარი" else "Comment"
@@ -269,6 +238,15 @@ import java.util.Date
 
         val litre: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ლ" else "L"
+
+        val waterReminderTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "💧 წყლის შეხსენება" else "💧 Water Reminder"
+
+        fun waterReminderMessage(time: String, amount: String): String =
+            if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "უკვე $time საათია — დალიე $amount ლ წყალი?"
+            else
+                "It's already $time — have you had ${amount}L of water?"
 
         val monthNames: List<String>
             get() {
@@ -296,24 +274,32 @@ import java.util.Date
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
                 "სამიზნე (ვარჯიში)" else "Target (Workout)"
 
+        // ენის არჩევის დიალოგი (აპლიკაციის პირველივე გაშვებისას)
+        const val chooseLanguageTitle: String = "აირჩიეთ ენა / Choose your language"
+        const val georgianLanguageName: String = "ქართული"
+        const val englishLanguageName: String = "English"
+
+        // საკუთარი წყლის შეხსენების განრიგი (წონის გვერდი)
+        val customWaterScheduleTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "წყლის შეხსენების განრიგი" else "Water Reminder Schedule"
+
+        val customWaterScheduleEnable: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "შეხსენებების მიღება" else "Get reminders"
+
+        val addTime: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "+ დროის დამატება" else "+ Add time"
+
+        val noCustomTimes: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დაამატე საათი, როცა გინდა შეხსენება" else "Add a time to get reminders"
+
         // muscleGroup სტრინგიდან display სახელი
         fun getMuscleGroupDisplayName(stored: String): String {
-            // ჯერ ქართულში ვეძებთ
-            val kaIndex = listOf(
-                "ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი",
-                "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი"
-            ).indexOf(stored)
-
-            // ჯერ ინგლისურში ვეძებთ
-            val enIndex = listOf(
-                "Biceps", "Triceps", "Chest", "Back",
-                "Abs", "Legs", "Wrist/Forearms", "Shoulders"
-            ).indexOf(stored)
-
-            val index = if (kaIndex >= 0) kaIndex else enIndex
-
-            return if (index >= 0) Strings.muscleGroup.getOrElse(index) { stored }
-            else stored
+            val index = muscleGroupKa.indexOf(stored).takeIf { it >= 0 } ?: muscleGroupEn.indexOf(stored)
+            return if (index >= 0) muscleGroup.getOrElse(index) { stored } else stored
         }
 
     }

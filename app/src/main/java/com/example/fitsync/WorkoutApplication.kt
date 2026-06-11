@@ -1,16 +1,13 @@
 package com.example.fitsync
 
 import android.app.Application
-import androidx.room.Room
-import com.example.fitsync.data.db.AppDatabase
-import com.example.fitsync.data.repository.WorkoutRepository
+import com.example.fitsync.util.LanguageConfig
+import com.example.fitsync.util.WaterReminderScheduler
 
 class WorkoutApplication : Application() {
-    val database by lazy {
-        Room.databaseBuilder(this, AppDatabase::class.java, "workout_db")
-            .fallbackToDestructiveMigration()
-            .build()
+    override fun onCreate() {
+        super.onCreate()
+        LanguageConfig.loadLanguage(this)
+        WaterReminderScheduler.schedule(this)
     }
-
-    val repository by lazy { WorkoutRepository(database.workoutDao()) }
 }

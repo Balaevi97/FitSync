@@ -27,9 +27,6 @@ interface FoodDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFoodName(entry: FoodListEntry)
 
-    @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updateFoodName(entry: FoodListEntry)
-
     @Delete
     suspend fun deleteFoodName(entry: FoodListEntry)
 
