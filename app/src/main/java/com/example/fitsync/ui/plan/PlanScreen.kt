@@ -48,7 +48,6 @@
     import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.WorkoutPlanEntry
     import com.example.fitsync.ui.catalog.CatalogViewModel
-    import com.example.fitsync.ui.plan.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import kotlin.text.isBlank
     import kotlin.text.toDoubleOrNull

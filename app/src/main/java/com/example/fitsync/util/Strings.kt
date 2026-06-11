@@ -1,10 +1,7 @@
 package com.example.fitsync.util
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.ui.text.font.FontFamily
     import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.util.Date
     import java.util.Locale
 
@@ -342,7 +339,7 @@ import java.util.Date
 
             val index = if (kaIndex >= 0) kaIndex else enIndex
 
-            return if (index >= 0) Strings.muscleGroup.getOrElse(index) { stored }
+            return if (index >= 0) muscleGroup.getOrElse(index) { stored }
             else stored
         }
 

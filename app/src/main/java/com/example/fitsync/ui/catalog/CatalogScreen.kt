@@ -54,7 +54,6 @@
     import coil.compose.AsyncImage
     import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.FoodListEntry
-    import com.example.fitsync.ui.catalog.CatalogViewModel
     import com.example.fitsync.ui.plan.WorkoutViewModel
     import com.example.fitsync.util.Strings
     import com.example.fitsync.util.Strings.getMuscleGroupDisplayName

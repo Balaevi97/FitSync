@@ -78,7 +78,6 @@
     import androidx.lifecycle.viewmodel.compose.viewModel
     import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.WeightEntry
-    import com.example.fitsync.ui.weight.WeightViewModel
     import com.example.fitsync.util.LanguageConfig
     import com.example.fitsync.util.Strings
     import com.example.fitsync.util.WaterReminderScheduler
