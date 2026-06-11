@@ -85,14 +85,6 @@
         var showDeleteFoodDialog by remember { mutableStateOf(false) }
         var foodToDelete by remember { mutableStateOf<MealEntry?>(null) }
 
-        // WeightScreen-დან SharedPreferences-ით
-        val targetRestCalories = remember {
-            val deficit = sharedPref.getString("deficit_rest", "0")?.toDoubleOrNull() ?: 0.0
-            val age = sharedPref.getString("age", "0")?.toIntOrNull() ?: 0
-            val height = sharedPref.getString("height", "0")?.toDoubleOrNull() ?: 0.0
-            0 // გადაიანგარიშება ქვემოთ
-        }
-
         val weeks = Strings.weeks
         val filteredExercises = exercises.filter { it.weekIndex == selectedWeekIndex }
         val usedWeekIndices = exercises.map { it.weekIndex }.distinct().sorted()
@@ -1002,25 +994,7 @@
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleLarge,
                         fontFamily = Strings.fontFamily
-               //         fontSize = 30.sp
                     )
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun DayPlanCard(dayName: String, workoutType: String) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = dayName, style = MaterialTheme.typography.titleMedium)
-                Text(text = workoutType, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                Spacer(modifier = Modifier.height(8.dp))
-                Button(onClick = {}) {
-                    Text("გეგმის ნახვა/შეცვლა")
                 }
             }
         }

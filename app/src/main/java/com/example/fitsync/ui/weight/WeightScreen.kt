@@ -134,12 +134,6 @@
 
         val today = remember { LocalDate.now() }
 
-        val installDate = remember(context) {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            java.time.Instant.ofEpochMilli(info.firstInstallTime)
-                .atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        }
-
         val permissionLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { }
@@ -241,7 +235,7 @@
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                DynamicsCard(history = history, installDate = installDate)
+                DynamicsCard(history = history)
 
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -799,7 +793,7 @@
     // DYNAMICS CARD
     // ========================
     @Composable
-    fun DynamicsCard(history: List<WeightEntry>, installDate: LocalDate) {
+    fun DynamicsCard(history: List<WeightEntry>) {
         var selectedTab by remember { mutableIntStateOf(0) }
         val tabs = listOf(Strings.day, Strings.week, Strings.month)
 
@@ -846,7 +840,7 @@
                         Text(Strings.noData, color = Color.Gray)
                     }
                 } else {
-                    WeightBarChart(history = history, periodType = selectedTab, installDate = installDate)
+                    WeightBarChart(history = history, periodType = selectedTab)
                 }
             }
         }
@@ -865,8 +859,7 @@
     // ========================
     fun prepareChartData(
         history: List<WeightEntry>,
-        periodType: Int,
-        installDate: LocalDate
+        periodType: Int
     ): List<ChartBar> {
         if (history.isEmpty()) return emptyList()
         val today = LocalDate.now()
@@ -946,11 +939,10 @@
     @Composable
     fun WeightBarChart(
         history: List<WeightEntry>,
-        periodType: Int,
-        installDate: LocalDate
+        periodType: Int
     ) {
         val chartData = remember(history, periodType, LanguageConfig.currentLanguage) {
-            prepareChartData(history, periodType, installDate)
+            prepareChartData(history, periodType)
         }
 
         val validData = chartData.filter { it.weight > 0 }
