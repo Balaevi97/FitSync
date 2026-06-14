@@ -1,7 +1,6 @@
     package com.example.fitsync.ui.catalog
 
     import com.example.fitsync.data.db.entry.WorkoutListEntry
-    import android.content.Intent
     import androidx.activity.compose.rememberLauncherForActivityResult
     import androidx.activity.result.PickVisualMediaRequest
     import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +33,7 @@
     import androidx.compose.foundation.gestures.detectTapGestures
     import androidx.compose.runtime.LaunchedEffect
     import androidx.compose.runtime.remember
+    import androidx.compose.runtime.rememberCoroutineScope
     import androidx.compose.runtime.setValue
     import androidx.compose.ui.focus.FocusRequester
     import androidx.compose.ui.focus.focusRequester
@@ -55,8 +55,13 @@
     import com.example.fitsync.ui.components.Header
     import com.example.fitsync.data.db.entry.FoodListEntry
     import com.example.fitsync.ui.plan.WorkoutViewModel
+    import com.example.fitsync.util.ImageStorage
     import com.example.fitsync.util.Strings
+    import com.example.fitsync.util.Strings.formatValue
     import com.example.fitsync.util.Strings.getMuscleGroupDisplayName
+    import kotlinx.coroutines.Dispatchers
+    import kotlinx.coroutines.launch
+    import kotlinx.coroutines.withContext
 
     @Composable
     fun CatalogScreen(viewModel: CatalogViewModel = viewModel()) {
@@ -523,11 +528,6 @@
         }
     }
 
-    fun formatValue(value: Double): String {
-        return if (value == value.toLong().toDouble()) value.toLong().toString()
-        else "%.2f".format(value).trimEnd('0').trimEnd('.')
-    }
-
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun CatalogEditDialog(
@@ -571,14 +571,17 @@
         var measurementError by remember { mutableStateOf(false) }
 
         val context = LocalContext.current
+        val coroutineScope = rememberCoroutineScope()
         val photoPickerLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia(),
             onResult = { uri ->
-                uri?.let {
-                    try {
-                        context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    } catch (e: Exception) { e.printStackTrace() }
-                    selectedImageUri = it.toString()
+                uri?.let { pickedUri ->
+                    coroutineScope.launch {
+                        val savedPath = withContext(Dispatchers.IO) {
+                            ImageStorage.saveImageToInternalStorage(context, pickedUri)
+                        }
+                        if (savedPath != null) selectedImageUri = savedPath
+                    }
                 }
             }
         )
@@ -626,6 +629,17 @@
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
                             )
+                            IconButton(
+                                onClick = { selectedImageUri = null },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.6f))
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = Strings.delete, tint = Color.White)
+                            }
                         } else {
                             Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White)
                         }
@@ -654,7 +668,7 @@
                             onExpandedChange = { muscleGroupExpanded = it }
                         ) {
                             OutlinedTextField(
-                                value = selectedMuscleGroup,
+                                value = getMuscleGroupDisplayName(selectedMuscleGroup),
                                 onValueChange = { },
                                 label = { Text("${Strings.muscleGroupLabel} *") },
                                 isError = muscleGroupError,
@@ -677,7 +691,7 @@
                                     DropdownMenuItem(
                                         text = { Text(muscle, color = Color.White) },
                                         onClick = {
-                                            selectedMuscleGroup = muscle
+                                            selectedMuscleGroup = Strings.toCanonicalMuscleGroup(muscle)
                                             muscleGroupExpanded = false
                                         }
                                     )
@@ -833,6 +847,6 @@
     fun MacroMiniInfo(label: String, value: Double, color: Color) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text("%.2f".format(value), color = Color.White, fontSize = 12.sp)
+            Text(formatValue(value), color = Color.White, fontSize = 12.sp)
         }
     }

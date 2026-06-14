@@ -31,13 +31,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitsync.data.db.entry.WorkoutPlanEntry
 import com.example.fitsync.ui.plan.WorkoutViewModel
 import com.example.fitsync.util.Strings
+import com.example.fitsync.util.WeekUtils
 
 @Composable
 fun CalendarScreen(allExercises: List<WorkoutPlanEntry>) {
@@ -294,14 +297,18 @@ fun WorkoutSummaryCard(
 ) {
     val dayOfWeekIndex = (selectedDate.dayOfWeek.value - 1)
 
-    val exercisesForDay = allExercises.filter { it.dayOfWeek == dayOfWeekIndex }
+    val usedWeekIndices = remember(allExercises) { allExercises.map { it.weekIndex }.distinct() }
+    val weekIndex = remember(usedWeekIndices, selectedDate) { WeekUtils.weekIndexForDate(usedWeekIndices, selectedDate) }
+
+    val exercisesForDay = allExercises.filter { it.dayOfWeek == dayOfWeekIndex && it.weekIndex == weekIndex }
 
     val dayLogs by workoutViewModel.getLogsForDate(selectedDate)
         .collectAsState(initial = emptyList())
 
-    val completedCount = dayLogs.count { it.isCompleted }
-    val progress = if (dayLogs.isEmpty()) 0f
-        else completedCount.toFloat() / dayLogs.size.toFloat()
+    val relevantLogs = dayLogs.filter { log -> exercisesForDay.any { it.exerciseName == log.exerciseName } }
+    val completedCount = relevantLogs.count { it.isCompleted }
+    val progress = if (exercisesForDay.isEmpty()) 0f
+        else completedCount.toFloat() / exercisesForDay.size.toFloat()
     val progressPercent = (progress * 100).toInt()
 
     Surface(
@@ -316,7 +323,7 @@ fun WorkoutSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = selectedDate.toString(),
+                    text = selectedDate.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")),
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
@@ -347,25 +354,52 @@ fun WorkoutSummaryCard(
                 Text(Strings.plannedExercises, color = Color.Gray, fontSize = 14.sp)
             } else {
                 exercisesForDay.forEach { exercise ->
-                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                        Text(
-                            text = "${exercise.exerciseName} / ${exercise.muscleGroup}",
-                            color = Color.White,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = Strings.planned + ": ${exercise.exerciseName} x ${exercise.reps}  •  ${exercise.exerciseWeight}" + Strings.kg,
-                            color = Color.Gray,
-                            fontSize = 12.sp
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(top = 8.dp),
-                            thickness = 1.dp,
-                            color = Color(0xFF1A1A1A)
-                        )
-                    }
+                    val log = relevantLogs.find { it.exerciseName == exercise.exerciseName }
+                    WorkoutLogRow(
+                        title = "${exercise.exerciseName} / ${exercise.muscleGroup}",
+                        subtitle = Strings.planned + ": ${exercise.exerciseName} x ${exercise.reps}  •  ${exercise.exerciseWeight}" + Strings.kg,
+                        isCompleted = log?.isCompleted ?: false
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+fun WorkoutLogRow(title: String, subtitle: String, isCompleted: Boolean) {
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(if (isCompleted) Color(0xFFD4FF33) else Color.Transparent)
+                    .border(2.dp, if (isCompleted) Color(0xFFD4FF33) else Color.Gray, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isCompleted) {
+                    Icon(Icons.Default.Check, null, modifier = Modifier.size(12.dp), tint = Color.Black)
+                }
+            }
+            Column {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontWeight = FontWeight.Medium,
+                    textDecoration = if (isCompleted) TextDecoration.LineThrough else TextDecoration.None
+                )
+                Text(
+                    text = subtitle,
+                    color = Color.Gray,
+                    fontSize = 12.sp
+                )
+            }
+        }
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 8.dp),
+            thickness = 1.dp,
+            color = Color(0xFF1A1A1A)
+        )
     }
 }

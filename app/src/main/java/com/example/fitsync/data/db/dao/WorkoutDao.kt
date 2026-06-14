@@ -48,6 +48,9 @@ interface WorkoutDao {
     @Query("UPDATE workout_logs SET isCompleted = :isCompleted WHERE exerciseName = :name AND date = :date")
     suspend fun updateCompletion(name: String, date: Long, isCompleted: Boolean)
 
+    @Query("UPDATE workout_logs SET exerciseWeight = :weight, sets = :sets, reps = :reps, muscleGroup = :muscleGroup, dayOfWeek = :dayOfWeek WHERE exerciseName = :name AND date = :date")
+    suspend fun updateLogDetails(name: String, date: Long, weight: Double, sets: Int, reps: Int, muscleGroup: String, dayOfWeek: Int)
+
     @Query("SELECT * FROM workout_logs WHERE date = :date")
     fun getWorkoutLogsForDate(date: Long): Flow<List<WorkoutLogEntry>>
 }

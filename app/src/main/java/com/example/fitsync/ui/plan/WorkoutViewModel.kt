@@ -91,10 +91,11 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO) {
             val dateLong = date.toEpochDay() * 86400000L
             val existing = workoutDao.getWorkoutLogsForDate(dateLong).first()
-            val existingNames = existing.map { it.exerciseName }.toSet()
+            val existingByName = existing.associateBy { it.exerciseName }
 
             exercises.forEach { exercise ->
-                if (exercise.exerciseName !in existingNames) {
+                val existingLog = existingByName[exercise.exerciseName]
+                if (existingLog == null) {
                     workoutDao.insertLog(
                         WorkoutLogEntry(
                             exerciseName = exercise.exerciseName,
@@ -106,6 +107,23 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
                             isCompleted = false,
                             date = dateLong
                         )
+                    )
+                } else if (
+                    existingLog.exerciseWeight != exercise.exerciseWeight ||
+                    existingLog.sets != exercise.sets ||
+                    existingLog.reps != exercise.reps ||
+                    existingLog.muscleGroup != exercise.muscleGroup ||
+                    existingLog.dayOfWeek != exercise.dayOfWeek
+                ) {
+                    // დღე ჯერ არ დასრულებულა (24:00), ამიტომ გეგმაში ცვლილება აისახება დღევანდელ ლოგში
+                    workoutDao.updateLogDetails(
+                        name = exercise.exerciseName,
+                        date = dateLong,
+                        weight = exercise.exerciseWeight,
+                        sets = exercise.sets,
+                        reps = exercise.reps,
+                        muscleGroup = exercise.muscleGroup,
+                        dayOfWeek = exercise.dayOfWeek
                     )
                 }
             }

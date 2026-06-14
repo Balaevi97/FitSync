@@ -24,6 +24,9 @@ interface FoodDao {
     @Query("SELECT * FROM nutrition_history ORDER BY date DESC")
     fun getAllFood(): Flow<List<MealEntry>>
 
+    @Query("DELETE FROM nutrition_history")
+    suspend fun deleteAllFood()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFoodName(entry: FoodListEntry)
 

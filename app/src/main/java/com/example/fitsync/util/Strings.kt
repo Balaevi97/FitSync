@@ -132,6 +132,9 @@ import java.util.Date
         val maxSeries: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მაქს. სერია" else "Max. Series"
 
+        val totalVolume: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ჯამური წონა" else "Total Volume"
+
         val completion: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "შესრულების %" else "Completion %"
 
@@ -163,6 +166,18 @@ import java.util.Date
 
         val carbs: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნახშ." else "Carbs"
+
+        // ჯამური მაკროელემენტების სახელები (გეგმის გვერდის ქვედა ბარისთვის)
+        val totalMacroLabels: List<String>
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) {
+                listOf("ჯამური ცილა", "ჯამური ცხიმი", "ჯამური ნახშ.")
+            } else {
+                listOf("Total Protein", "Total Fat", "Total Carbs")
+            }
+
+        // TodayScreen-ზე ყველა ვარჯიშის დასრულებისას გამოსაჩენი წარწერა
+        val allExercisesDone: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "შესანიშნავია! ყველა ვარჯიში დასრულებულია 🎉" else "Great job! All exercises done 🎉"
 
         val areYouSure: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ნამდვილად გსურთ წაშლა? ამ მოქმედების დაბრუნება შეუძლებელია." else "Are you sure you want to delete? This action cannot be undone."
@@ -197,6 +212,9 @@ import java.util.Date
 
         val foodToTalCalories: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ჯამური კალორიები" else "Total Calories"
+
+        val macrosCalories: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მაკროს კალორიები " else "Macro calories "
 
         val pcs: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ცალი" else "pcs"
@@ -296,10 +314,117 @@ import java.util.Date
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
                 "დაამატე საათი, როცა გინდა შეხსენება" else "Add a time to get reminders"
 
+        // კვების გეგმის ორგანიზების მეთოდის არჩევა (პირველი დამატებისას)
+        val nutritionOrganizeTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "როგორ ორგანიზება გვინდა კვების გეგმა?" else "How should the nutrition plan be organized?"
+
+        val byDayMethod: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დღეების მიხედვით" else "By Day"
+
+        val workoutRestMethod: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "ვარჯიშის დღე / დასვენების დღე" else "Workout Day / Rest Day"
+
+        val workoutDayLabel: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "ვარჯიშის დღე" else "Workout Day"
+
+        val restDayLabel: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დასვენების დღე" else "Rest Day"
+
+        val targetWorkoutDaysLabel: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "სამიზნე ვარჯიშების რაოდენობა კვირაში" else "Target number of workouts per week"
+
+        val confirm: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დადასტურება" else "Confirm"
+
+        // სტატისტიკის გვერდის სექციების სათაურები
+        val workoutFrequencyTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "ვარჯიშის სიხშირე" else "WORKOUT FREQUENCY"
+
+        val muscleGroupsTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "კუნთის ჯგუფი" else "MUSCLE GROUPS"
+
+        val achievementsTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "მიღწევები" else "ACHIEVEMENTS"
+
+        val noWorkoutsLoggedYet: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "ვარჯიში ჯერ არ გაქვს ჩაწერილი" else "No workouts logged yet"
+
+        // მიღწევები (Achievements)
+        val achievementFirstStepTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "პირველი ნაბიჯი" else "First Step"
+
+        val achievementFirstStepDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "პირველი ვარჯიში ჩაწერე" else "Logged your first workout"
+
+        val achievementWeekWarriorTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "კვირის მეომარი" else "Week Warrior"
+
+        val achievementWeekWarriorDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "7 დღე ზედიზედ ვარჯიში" else "7-day workout streak"
+
+        val achievementConsistencyTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "მუდმივობა" else "Consistency"
+
+        val achievementConsistencyDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "30 სხვადასხვა დღე ვარჯიში" else "Worked out 30 different days"
+
+        val achievementDedicationTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "დედიკაცია" else "Dedication"
+
+        val achievementDedicationDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "100 სხვადასხვა დღე ვარჯიში" else "Worked out 100 different days"
+
+        val achievementWeightTrackerTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "წონის ტრეკერი" else "Weight Tracker"
+
+        val achievementWeightTrackerDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "10-ჯერ წონა ჩაწერე" else "Logged weight 10 times"
+
+        val achievementMarathonRunnerTitle: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "მარათონელი" else "Marathon Runner"
+
+        val achievementMarathonRunnerDesc: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN)
+                "30-დღიანი სერია" else "30-day streak"
+
         // muscleGroup სტრინგიდან display სახელი
         fun getMuscleGroupDisplayName(stored: String): String {
             val index = muscleGroupKa.indexOf(stored).takeIf { it >= 0 } ?: muscleGroupEn.indexOf(stored)
             return if (index >= 0) muscleGroup.getOrElse(index) { stored } else stored
+        }
+
+        // ნაჩვენები (მიმდინარე ენის) კუნთის ჯგუფის სახელიდან ენისგან დამოუკიდებელი (En) საკვანძო მნიშვნელობა
+        fun toCanonicalMuscleGroup(displayed: String): String {
+            val index = muscleGroup.indexOf(displayed)
+            return if (index >= 0) muscleGroupEn[index] else displayed
+        }
+
+        // რიცხვის ფორმატირება: მთელ რიცხვებს ვაჩვენებთ მთელ რიცხვად, ათწილადებს - ათწილადად
+        fun formatValue(value: Double): String {
+            return if (value == value.toLong().toDouble()) value.toLong().toString()
+            else "%.2f".format(value).trimEnd('0').trimEnd('.')
         }
 
     }
