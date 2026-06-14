@@ -234,20 +234,32 @@
                     title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
                     text = { Text(Strings.areYouSure, color = Color.Gray) },
                     confirmButton = {
-                        Button(
-                            onClick = {
-                                itemToDelete?.let { workoutViewModel.deleteExercise(it) }
-                                showDeleteDialog = false
-                                itemToDelete = null
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(Strings.delete, color = Color.Black, fontWeight = FontWeight.Bold)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDeleteDialog = false; itemToDelete = null }) {
-                            Text(Strings.cancel, color = Color.Gray)
+                            Button(
+                                onClick = { showDeleteDialog = false; itemToDelete = null },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
+                            Button(
+                                onClick = {
+                                    itemToDelete?.let { workoutViewModel.deleteExercise(it) }
+                                    showDeleteDialog = false
+                                    itemToDelete = null
+                                },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
                         }
                     }
                 )
@@ -261,20 +273,32 @@
                     title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
                     text = { Text(Strings.areYouSure, color = Color.Gray) },
                     confirmButton = {
-                        Button(
-                            onClick = {
-                                foodToDelete?.let { catalogViewModel.deleteFood(it) }
-                                showDeleteFoodDialog = false
-                                foodToDelete = null
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(Strings.delete, color = Color.Black, fontWeight = FontWeight.Bold)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDeleteFoodDialog = false; foodToDelete = null }) {
-                            Text(Strings.cancel, color = Color.Gray)
+                            Button(
+                                onClick = { showDeleteFoodDialog = false; foodToDelete = null },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
+                            Button(
+                                onClick = {
+                                    foodToDelete?.let { catalogViewModel.deleteFood(it) }
+                                    showDeleteFoodDialog = false
+                                    foodToDelete = null
+                                },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
                         }
                     }
                 )
@@ -351,19 +375,31 @@
                     title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
                     text = { Text(Strings.areYouSure, color = Color.Gray) },
                     confirmButton = {
-                        Button(
-                            onClick = {
-                                catalogViewModel.deleteAllFood()
-                                showDeleteNutritionConfirm = false
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(Strings.delete, color = Color.Black, fontWeight = FontWeight.Bold)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDeleteNutritionConfirm = false }) {
-                            Text(Strings.cancel, color = Color.Gray)
+                            Button(
+                                onClick = { showDeleteNutritionConfirm = false },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
+                            Button(
+                                onClick = {
+                                    catalogViewModel.deleteAllFood()
+                                    showDeleteNutritionConfirm = false
+                                },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
                         }
                     }
                 )
@@ -780,56 +816,74 @@
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Button(
-                onClick = {
-                    nameError = exerciseName.isBlank()
-                    setsError = actualSets.isBlank()
-                    repsError = actualReps.isBlank()
-                    weightError = actualWeight.isBlank()
-
-                    if (!nameError && !setsError && !repsError && !weightError) {
-                        val isDuplicate = existingExercises.any {
-                            it.id != exercise.id &&
-                                it.weekIndex == selectedWeek &&
-                                it.dayOfWeek == selectedDay &&
-                                it.exerciseName.equals(exerciseName, ignoreCase = true)
-                        }
-
-                        if (isDuplicate) {
-                            Toast.makeText(context, Strings.exerciseAlreadyExists, Toast.LENGTH_SHORT).show()
-                        } else {
-                            onSave(
-                                exercise.copy(
-                                    exerciseName = exerciseName,
-                                    sets = actualSets.toIntOrNull() ?: 0,
-                                    reps = actualReps.toIntOrNull() ?: 0,
-                                    exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
-                                    weekIndex = selectedWeek,
-                                    dayOfWeek = selectedDay,
-                                    muscleGroup = muscleGroup,
-                                    comment = comment,       // ← დაამატე
-                                    imageUri = imageUri      // ← დაამატე
-                                )
-                            )
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
-                shape = RoundedCornerShape(12.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    Strings.save,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 25.sp,
-                    fontFamily = Strings.fontFamily
-                )
-            }
+                if (!isNew) {
+                    Button(
+                        onClick = onDelete,
+                        modifier = Modifier.weight(1f).height(50.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                        shape = RoundedCornerShape(15.dp)
+                    ) {
+                        Text(
+                            Strings.delete,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            fontFamily = Strings.fontFamily
+                        )
+                    }
+                }
 
-            if (!isNew) {
-                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                    Text(Strings.delete, color = Color.Red)
+                Button(
+                    onClick = {
+                        nameError = exerciseName.isBlank()
+                        setsError = actualSets.isBlank()
+                        repsError = actualReps.isBlank()
+                        weightError = actualWeight.isBlank()
+
+                        if (!nameError && !setsError && !repsError && !weightError) {
+                            val isDuplicate = existingExercises.any {
+                                it.id != exercise.id &&
+                                    it.weekIndex == selectedWeek &&
+                                    it.dayOfWeek == selectedDay &&
+                                    it.exerciseName.equals(exerciseName, ignoreCase = true)
+                            }
+
+                            if (isDuplicate) {
+                                Toast.makeText(context, Strings.exerciseAlreadyExists, Toast.LENGTH_SHORT).show()
+                            } else {
+                                onSave(
+                                    exercise.copy(
+                                        exerciseName = exerciseName,
+                                        sets = actualSets.toIntOrNull() ?: 0,
+                                        reps = actualReps.toIntOrNull() ?: 0,
+                                        exerciseWeight = actualWeight.toDoubleOrNull() ?: 0.0,
+                                        weekIndex = selectedWeek,
+                                        dayOfWeek = selectedDay,
+                                        muscleGroup = muscleGroup,
+                                        comment = comment,       // ← დაამატე
+                                        imageUri = imageUri      // ← დაამატე
+                                    )
+                                )
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Text(
+                        Strings.save,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        fontFamily = Strings.fontFamily
+                    )
                 }
             }
         }
@@ -1690,25 +1744,15 @@
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Gray),
-                        shape = RoundedCornerShape(100.dp)
-                    ) {
-                        Text(Strings.cancel, color = Color.Black, fontSize = 12.sp)
-                    }
-
                     if (existingEntry != null && existingEntry.id.toLong() != 0L) {
                         Button(
                             onClick = onDelete,
-                            modifier = Modifier.weight(1f).height(48.dp),
+                            modifier = Modifier.weight(1f).height(50.dp),
                             contentPadding = PaddingValues(0.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
-                            shape = RoundedCornerShape(100.dp)
+                            shape = RoundedCornerShape(15.dp)
                         ) {
-                            Text(Strings.delete, color = Color.White, fontSize = 12.sp)
+                            Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
                         }
                     }
 
@@ -1744,12 +1788,12 @@
                                 onSave(entry)
                             }
                         },
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).height(50.dp),
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
-                        shape = RoundedCornerShape(100.dp)
+                        shape = RoundedCornerShape(15.dp)
                     ) {
-                        Text(Strings.save, color = Color.Black, fontSize = 12.sp)
+                        Text(Strings.save, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
                     }
                 }
             }

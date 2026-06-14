@@ -37,6 +37,29 @@ object WaterReminderScheduler {
         }
     }
 
+    // Reschedules only this one alarm for tomorrow at the same time, instead of
+    // recomputing all alarms from "now". A full recompute can overwrite a not-yet-fired
+    // today alarm (e.g. 12:00) with tomorrow's time if Doze defers another alarm's
+    // fire past it, causing today's reminder to be silently skipped.
+    fun rescheduleNextDay(
+        context: Context,
+        hour: Int,
+        minute: Int,
+        portionIndex: Int,
+        totalCount: Int,
+        tag: String
+    ) {
+        val target = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        scheduleExact(context, target, hour, minute, portionIndex, totalCount, tag)
+    }
+
     private fun cancelAlarm(context: Context, tag: String) {
         val intent = Intent(context, WaterReminderReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
@@ -73,6 +96,18 @@ object WaterReminderScheduler {
             target.add(Calendar.DAY_OF_MONTH, 1)
         }
 
+        scheduleExact(context, target, hour, minute, portionIndex, totalCount, tag)
+    }
+
+    private fun scheduleExact(
+        context: Context,
+        target: Calendar,
+        hour: Int,
+        minute: Int,
+        portionIndex: Int,
+        totalCount: Int,
+        tag: String
+    ) {
         val intent = Intent(context, WaterReminderReceiver::class.java).apply {
             putExtra("portion_index", portionIndex)
             putExtra("total_count", totalCount)

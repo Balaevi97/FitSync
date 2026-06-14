@@ -4,6 +4,7 @@
     import androidx.activity.compose.rememberLauncherForActivityResult
     import androidx.activity.result.PickVisualMediaRequest
     import androidx.activity.result.contract.ActivityResultContracts
+    import androidx.compose.foundation.Canvas
     import androidx.compose.foundation.background
     import androidx.compose.foundation.clickable
     import androidx.compose.foundation.layout.*
@@ -43,6 +44,10 @@
     import androidx.compose.ui.Alignment
     import androidx.compose.ui.Modifier
     import androidx.compose.ui.draw.clip
+    import androidx.compose.ui.geometry.Offset
+    import androidx.compose.ui.graphics.StrokeCap
+    import androidx.compose.ui.semantics.contentDescription
+    import androidx.compose.ui.semantics.semantics
     import androidx.compose.ui.unit.dp
     import androidx.compose.ui.graphics.Color
     import androidx.compose.ui.layout.ContentScale
@@ -243,27 +248,39 @@
                         Text(Strings.areYouSure, color = Color.Gray)
                     },
                     confirmButton = {
-                        Button(
-                            onClick = {
-                                itemToDelete?.let { item ->
-                                    if (item is FoodListEntry) {
-                                        viewModel.deleteFoodName(item)
-                                    } else if (item is WorkoutListEntry) {
-                                        viewModel.deleteWorkoutName(item)
-                                        workoutViewModel.deleteExercisesByName(item.name)
-                                    }
-                                }
-                                showDeleteConfirmation = false
-                                itemToDelete = null
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(Strings.delete, color = Color.White)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDeleteConfirmation = false }) {
-                            Text(Strings.cancel, color = Color.Gray)
+                            Button(
+                                onClick = { showDeleteConfirmation = false },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
+                            Button(
+                                onClick = {
+                                    itemToDelete?.let { item ->
+                                        if (item is FoodListEntry) {
+                                            viewModel.deleteFoodName(item)
+                                        } else if (item is WorkoutListEntry) {
+                                            viewModel.deleteWorkoutName(item)
+                                            workoutViewModel.deleteExercisesByName(item.name)
+                                        }
+                                    }
+                                    showDeleteConfirmation = false
+                                    itemToDelete = null
+                                },
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                            }
                         }
                     }
                 )
@@ -564,6 +581,7 @@
         var selectedImageUri by remember(existingItem) {
             mutableStateOf(if (existingItem is FoodListEntry) existingItem.imageUri else (existingItem as? WorkoutListEntry)?.imageUri)
         }
+        var showDeleteImageConfirm by remember { mutableStateOf(false) }
 
         var nameError by remember { mutableStateOf(false) }
         var muscleGroupError by remember { mutableStateOf(false) }
@@ -630,15 +648,32 @@
                                 contentScale = ContentScale.Crop
                             )
                             IconButton(
-                                onClick = { selectedImageUri = null },
+                                onClick = { showDeleteImageConfirm = true },
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(4.dp)
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.6f))
+                                    .size(24.dp)
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = Strings.delete, tint = Color.White)
+                                Canvas(modifier = Modifier
+                                    .size(18.dp)
+                                    .semantics { contentDescription = Strings.delete }
+                                ) {
+                                    val stroke = 3.dp.toPx()
+                                    drawLine(
+                                        color = Color.Red,
+                                        start = Offset(0f, 0f),
+                                        end = Offset(size.width, size.height),
+                                        strokeWidth = stroke,
+                                        cap = StrokeCap.Round
+                                    )
+                                    drawLine(
+                                        color = Color.Red,
+                                        start = Offset(size.width, 0f),
+                                        end = Offset(0f, size.height),
+                                        strokeWidth = stroke,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
                             }
                         } else {
                             Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White)
@@ -770,42 +805,82 @@
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        val p = protein.replace(",", ".").toDoubleOrNull() ?: 0.0
-                        val c = carbs.replace(",", ".").toDoubleOrNull() ?: 0.0
-                        val f = fat.replace(",", ".").toDoubleOrNull() ?: 0.0
-                        val w = weight.replace(",", ".").toDoubleOrNull() ?: 0.0
-                        val q = quantity.replace(",", ".").toDoubleOrNull() ?: 0.0
-
-                        nameError = name.isBlank()
-
-                        val isValid = if (selectedTab == 0) {
-                            // ვარჯიში
-                            muscleGroupError = selectedMuscleGroup.isBlank()
-                            !nameError && !muscleGroupError
-                        } else {
-                            // საკვები
-                            macroError = protein.isBlank() || carbs.isBlank() || fat.isBlank()
-                            measurementError = weight.isBlank() && quantity.isBlank()
-                            !nameError && !macroError && !measurementError
-                        }
-
-                        if (isValid) {
-                            onSave(name, selectedImageUri, p, c, f, w, q, comment, selectedMuscleGroup)
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(Strings.save, color = Color.Black, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(Strings.cancel, color = Color.Gray)
+                    Button(
+                        onClick = {
+                            val p = protein.replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val c = carbs.replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val f = fat.replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val w = weight.replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val q = quantity.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+                            nameError = name.isBlank()
+
+                            val isValid = if (selectedTab == 0) {
+                                // ვარჯიში
+                                muscleGroupError = selectedMuscleGroup.isBlank()
+                                !nameError && !muscleGroupError
+                            } else {
+                                // საკვები
+                                macroError = protein.isBlank() || carbs.isBlank() || fat.isBlank()
+                                measurementError = weight.isBlank() && quantity.isBlank()
+                                !nameError && !macroError && !measurementError
+                            }
+
+                            if (isValid) {
+                                onSave(name, selectedImageUri, p, c, f, w, q, comment, selectedMuscleGroup)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).height(50.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4FF33)),
+                        shape = RoundedCornerShape(15.dp)
+                    ) {
+                        Text(Strings.save, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                    }
                 }
             }
         )
+
+        if (showDeleteImageConfirm) {
+            AlertDialog(
+                onDismissRequest = { showDeleteImageConfirm = false },
+                containerColor = Color(0xFF1A1A1A),
+                title = { Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold) },
+                text = { Text(Strings.areYouSure, color = Color.Gray) },
+                confirmButton = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { showDeleteImageConfirm = false },
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                        }
+                        Button(
+                            onClick = {
+                                selectedImageUri = null
+                                showDeleteImageConfirm = false
+                            },
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                        }
+                    }
+                }
+            )
+        }
     }
 
     @Composable
