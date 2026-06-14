@@ -8,9 +8,6 @@ plugins {
 android {
     namespace = "com.example.fitsync"
     compileSdk = 36
-   /* compileSdk {
-        version = release(36)
-    }*/
 
     defaultConfig {
         multiDexEnabled = true
@@ -80,4 +77,5 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation("io.coil-kt:coil-compose:2.5.0")
+    implementation("io.coil-kt:coil-gif:2.5.0")
 }

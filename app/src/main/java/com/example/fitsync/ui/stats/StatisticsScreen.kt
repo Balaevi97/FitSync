@@ -65,7 +65,10 @@ fun StatisticsScreen(viewModel: StatisticsViewModel = viewModel()) {
     }
 
     val bestStreak = remember(workoutDates) { computeBestStreak(workoutDates) }
-    val currentStreak = remember(workoutDates) { computeCurrentStreak(workoutDates, today) }
+
+    val totalVolume = remember(completedLogs) {
+        completedLogs.sumOf { it.exerciseWeight * it.sets * it.reps }
+    }
 
     val completionPct = remember(logs) {
         if (logs.isEmpty()) 0 else (completedLogs.size * 100 / logs.size)
@@ -114,9 +117,9 @@ fun StatisticsScreen(viewModel: StatisticsViewModel = viewModel()) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard(
-                    label = Strings.maxSeries,
-                    value = "$bestStreak",
-                    unit = Strings.days,
+                    label = Strings.totalVolume,
+                    value = Strings.formatValue(totalVolume),
+                    unit = Strings.kg,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
@@ -128,30 +131,23 @@ fun StatisticsScreen(viewModel: StatisticsViewModel = viewModel()) {
             }
         }
 
-        // current streak banner
-
-        if (currentStreak > 1) {
-            Spacer(modifier = Modifier.height(12.dp))
-            StreakBanner(currentStreak)
-        }
-
         // ─── Workout Frequency Chart ──────────────────────────────
         Spacer(modifier = Modifier.height(24.dp))
-        SectionTitle(if (Strings.plan == "გეგმა") "ვარჯიშის სიხშირე" else "WORKOUT FREQUENCY")
+        SectionTitle(Strings.workoutFrequencyTitle)
         Spacer(modifier = Modifier.height(12.dp))
         WorkoutFrequencyChart(workoutDates = workoutDates, today = today)
 
         // ─── Muscle Group Breakdown ───────────────────────────────
         if (completedLogs.isNotEmpty()) {
             Spacer(modifier = Modifier.height(24.dp))
-            SectionTitle(if (Strings.plan == "გეგმა") "კუნთის ჯგუფი" else "MUSCLE GROUPS")
+            SectionTitle(Strings.muscleGroupsTitle)
             Spacer(modifier = Modifier.height(12.dp))
             MuscleGroupBreakdown(completedLogs)
         }
 
         // ─── Achievements ─────────────────────────────────────────
         Spacer(modifier = Modifier.height(24.dp))
-        SectionTitle(if (Strings.plan == "გეგმა") "მიღწევები" else "ACHIEVEMENTS")
+        SectionTitle(Strings.achievementsTitle)
         Spacer(modifier = Modifier.height(12.dp))
         AchievementsSection(
             totalDays = totalDays,
@@ -239,36 +235,12 @@ fun StatCard(label: String, value: String, unit: String, modifier: Modifier = Mo
     }
 }
 
-// ─── Streak Banner ─────────────────────────────────────────────────────────
-
-@Composable
-fun StreakBanner(streak: Int) {
-    val label = if (Strings.plan == "გეგმა")
-        "🔥 $streak-დღიანი სერია მიმდინარეობს!"
-    else
-        "🔥 $streak-day streak going!"
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A00)),
-        shape = RoundedCornerShape(14.dp)
-    ) {
-        Text(
-            text = label,
-            color = Color(0xFFD4FF33),
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-        )
-    }
-}
-
 // ─── Workout Frequency Chart ───────────────────────────────────────────────
 
 @Composable
 fun WorkoutFrequencyChart(workoutDates: List<LocalDate>, today: LocalDate) {
     if (workoutDates.isEmpty()) {
-        EmptyState(if (Strings.plan == "გეგმა") "ვარჯიში ჯერ არ გაქვს ჩაწერილი" else "No workouts logged yet")
+        EmptyState(Strings.noWorkoutsLoggedYet)
         return
     }
 
@@ -428,10 +400,8 @@ fun MuscleGroupBreakdown(completedLogs: List<com.example.fitsync.data.db.entry.W
 
 data class Achievement(
     val emoji: String,
-    val titleKa: String,
-    val titleEn: String,
-    val descKa: String,
-    val descEn: String,
+    val title: String,
+    val desc: String,
     val unlocked: Boolean
 )
 
@@ -442,26 +412,18 @@ fun AchievementsSection(
     weightCount: Int,
     installDate: String
 ) {
-    val isGeo = Strings.plan == "გეგმა"
-
     val achievements = listOf(
-        Achievement("🏃", "პირველი ნაბიჯი", "First Step",
-            "პირველი ვარჯიში ჩაწერე", "Logged your first workout",
+        Achievement("🏃", Strings.achievementFirstStepTitle, Strings.achievementFirstStepDesc,
             totalDays >= 1),
-        Achievement("🔥", "კვირის მეომარი", "Week Warrior",
-            "7 დღე ზედიზედ ვარჯიში", "7-day workout streak",
+        Achievement("🔥", Strings.achievementWeekWarriorTitle, Strings.achievementWeekWarriorDesc,
             bestStreak >= 7),
-        Achievement("💪", "მუდმივობა", "Consistency",
-            "30 სხვადასხვა დღე ვარჯიში", "Worked out 30 different days",
+        Achievement("💪", Strings.achievementConsistencyTitle, Strings.achievementConsistencyDesc,
             totalDays >= 30),
-        Achievement("🦾", "დედიკაცია", "Dedication",
-            "100 სხვადასხვა დღე ვარჯიში", "Worked out 100 different days",
+        Achievement("🦾", Strings.achievementDedicationTitle, Strings.achievementDedicationDesc,
             totalDays >= 100),
-        Achievement("⚖️", "წონის ტრეკერი", "Weight Tracker",
-            "10-ჯერ წონა ჩაწერე", "Logged weight 10 times",
+        Achievement("⚖️", Strings.achievementWeightTrackerTitle, Strings.achievementWeightTrackerDesc,
             weightCount >= 10),
-        Achievement("🏆", "მარათონელი", "Marathon Runner",
-            "30-დღიანი სერია", "30-day streak",
+        Achievement("🏆", Strings.achievementMarathonRunnerTitle, Strings.achievementMarathonRunnerDesc,
             bestStreak >= 30)
     )
 
@@ -469,7 +431,7 @@ fun AchievementsSection(
         achievements.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { achievement ->
-                    AchievementCard(achievement = achievement, isGeo = isGeo, modifier = Modifier.weight(1f))
+                    AchievementCard(achievement = achievement, modifier = Modifier.weight(1f))
                 }
                 if (row.size == 1) Spacer(modifier = Modifier.weight(1f))
             }
@@ -478,7 +440,7 @@ fun AchievementsSection(
 }
 
 @Composable
-fun AchievementCard(achievement: Achievement, isGeo: Boolean, modifier: Modifier = Modifier) {
+fun AchievementCard(achievement: Achievement, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -490,13 +452,13 @@ fun AchievementCard(achievement: Achievement, isGeo: Boolean, modifier: Modifier
             Text(achievement.emoji, fontSize = 24.sp)
             Spacer(Modifier.height(6.dp))
             Text(
-                if (isGeo) achievement.titleKa else achievement.titleEn,
+                achievement.title,
                 color = if (achievement.unlocked) Color(0xFFD4FF33) else Color.Gray,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp
             )
             Text(
-                if (isGeo) achievement.descKa else achievement.descEn,
+                achievement.desc,
                 color = if (achievement.unlocked) Color.White else Color(0xFF444444),
                 fontSize = 10.sp,
                 lineHeight = 13.sp

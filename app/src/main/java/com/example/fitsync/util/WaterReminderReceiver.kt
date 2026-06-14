@@ -22,6 +22,7 @@ class WaterReminderReceiver : BroadcastReceiver() {
         val totalCount = intent.getIntExtra("total_count", 1)
         val hour = intent.getIntExtra("hour", 0)
         val minute = intent.getIntExtra("minute", 0)
+        val tag = intent.getStringExtra("tag")
 
         val prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
         val enabled = prefs.getBoolean("water_reminder_enabled", false)
@@ -35,7 +36,11 @@ class WaterReminderReceiver : BroadcastReceiver() {
             showNotification(context, title, message)
         }
 
-        WaterReminderScheduler.schedule(context)
+        if (tag != null) {
+            WaterReminderScheduler.rescheduleNextDay(context, hour, minute, portionIndex, totalCount, tag)
+        } else {
+            WaterReminderScheduler.schedule(context)
+        }
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)

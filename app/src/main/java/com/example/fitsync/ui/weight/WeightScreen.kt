@@ -600,22 +600,34 @@
                     Text(Strings.areYouSure, color = Color.Gray)
                 },
                 confirmButton = {
-                    Button(
-                        onClick = {
-                            val updated = customTimes.toMutableList()
-                            updated.removeAt(timeIndexToDelete!!)
-                            customTimes = updated
-                            persist(remindersEnabled, updated)
-                            timeIndexToDelete = null
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(Strings.delete, color = Color.White)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { timeIndexToDelete = null }) {
-                        Text(Strings.cancel, color = Color.Gray)
+                        Button(
+                            onClick = { timeIndexToDelete = null },
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3C)),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(Strings.cancel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                        }
+                        Button(
+                            onClick = {
+                                val updated = customTimes.toMutableList()
+                                updated.removeAt(timeIndexToDelete!!)
+                                customTimes = updated
+                                persist(remindersEnabled, updated)
+                                timeIndexToDelete = null
+                            },
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(Strings.delete, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = Strings.fontFamily)
+                        }
                     }
                 }
             )

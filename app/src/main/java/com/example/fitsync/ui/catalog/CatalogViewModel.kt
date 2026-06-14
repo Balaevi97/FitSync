@@ -31,6 +31,10 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO) { foodDao.deleteFood(entry) }
     }
 
+    fun deleteAllFood() {
+        viewModelScope.launch(Dispatchers.IO) { foodDao.deleteAllFood() }
+    }
+
     fun saveFoodName(
         existing: FoodListEntry?,
         name: String,
