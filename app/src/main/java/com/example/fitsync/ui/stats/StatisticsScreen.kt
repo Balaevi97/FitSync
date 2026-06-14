@@ -65,7 +65,6 @@ fun StatisticsScreen(viewModel: StatisticsViewModel = viewModel()) {
     }
 
     val bestStreak = remember(workoutDates) { computeBestStreak(workoutDates) }
-    val currentStreak = remember(workoutDates) { computeCurrentStreak(workoutDates, today) }
 
     val totalVolume = remember(completedLogs) {
         completedLogs.sumOf { it.exerciseWeight * it.sets * it.reps }

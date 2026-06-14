@@ -129,9 +129,6 @@ import java.util.Date
         val averageWeight: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "საშუალო წონა" else "Average Weights"
 
-        val maxSeries: String
-            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "მაქს. სერია" else "Max. Series"
-
         val totalVolume: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ჯამური წონა" else "Total Volume"
 

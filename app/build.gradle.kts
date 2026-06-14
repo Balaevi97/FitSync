@@ -8,9 +8,6 @@ plugins {
 android {
     namespace = "com.example.fitsync"
     compileSdk = 36
-   /* compileSdk {
-        version = release(36)
-    }*/
 
     defaultConfig {
         multiDexEnabled = true
