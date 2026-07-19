@@ -248,6 +248,9 @@ import java.util.Date
         val muscleGroupLabel: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კუნთის ჯგუფი" else "Muscle Group"
 
+        val allMuscleGroups: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ყველა" else "All"
+
         val water: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წყალი" else "Water"
 

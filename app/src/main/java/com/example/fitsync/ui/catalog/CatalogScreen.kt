@@ -17,6 +17,7 @@
     import androidx.compose.animation.AnimatedVisibility
     import androidx.compose.animation.expandVertically
     import androidx.compose.animation.shrinkVertically
+    import androidx.compose.foundation.horizontalScroll
     import androidx.compose.foundation.verticalScroll
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.filled.Add
@@ -81,6 +82,7 @@
 
         var searchQuery by remember { mutableStateOf("") }
         var showSearch by remember { mutableStateOf(false) }
+        var selectedMuscleGroupFilter by remember { mutableStateOf<String?>(null) }
         var showEditDialog by remember { mutableStateOf(false) }
         var itemToEdit by remember { mutableStateOf<Any?>(null) }
 
@@ -94,7 +96,10 @@
                     SmallFloatingActionButton(
                         onClick = {
                             showSearch = !showSearch
-                            if (!showSearch) searchQuery = ""
+                            if (!showSearch) {
+                                searchQuery = ""
+                                selectedMuscleGroupFilter = null
+                            }
                         },
                         containerColor = Color(0xFF2A2A2A),
                         shape = CircleShape
@@ -127,7 +132,13 @@
                 )
 
                 PlanTabSwitcher(selectedTab = selectedTab,
-                                onTabSelected = { selectedTab = it; searchQuery = ""; showSearch = false; itemToEdit = null }
+                                onTabSelected = {
+                                    selectedTab = it
+                                    searchQuery = ""
+                                    showSearch = false
+                                    selectedMuscleGroupFilter = null
+                                    itemToEdit = null
+                                }
                 )
 
                 AnimatedVisibility(
@@ -146,6 +157,45 @@
                             placeholder = if (selectedTab == 0) Strings.workoutName else Strings.nutritionProductName,
                             focusRequester = focusRequester
                         )
+
+                        if (selectedTab == 0) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = selectedMuscleGroupFilter == null,
+                                    onClick = { selectedMuscleGroupFilter = null },
+                                    label = { Text(Strings.allMuscleGroups) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Color(0xFFD4FF33),
+                                        selectedLabelColor = Color.Black,
+                                        labelColor = Color.White,
+                                        containerColor = Color(0xFF1A1A1A)
+                                    ),
+                                    border = null
+                                )
+                                Strings.muscleGroup.forEach { muscle ->
+                                    val canonical = Strings.toCanonicalMuscleGroup(muscle)
+                                    FilterChip(
+                                        selected = selectedMuscleGroupFilter == canonical,
+                                        onClick = {
+                                            selectedMuscleGroupFilter =
+                                                if (selectedMuscleGroupFilter == canonical) null else canonical
+                                        },
+                                        label = { Text(muscle) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = Color(0xFFD4FF33),
+                                            selectedLabelColor = Color.Black,
+                                            labelColor = Color.White,
+                                            containerColor = Color(0xFF1A1A1A)
+                                        ),
+                                        border = null
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -155,7 +205,8 @@
                     contentPadding = PaddingValues(top = 0.dp, bottom = 80.dp)
                 ) {
                     val filteredWorkouts = workoutNames.filter {
-                        it.name.contains(searchQuery, ignoreCase = true)
+                        it.name.contains(searchQuery, ignoreCase = true) &&
+                            (selectedMuscleGroupFilter == null || it.muscleGroup == selectedMuscleGroupFilter)
                     }
                     val filteredFoods = foodNames.filter {
                         it.name.contains(searchQuery, ignoreCase = true)
