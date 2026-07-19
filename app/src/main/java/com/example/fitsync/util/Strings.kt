@@ -237,8 +237,8 @@ import java.util.Date
         val selectDay: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე დღე" else "Select Day"
 
-        private val muscleGroupKa = listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი")
-        private val muscleGroupEn = listOf("Biceps", "Triceps", "Chest", "Back", "Abs", "Legs", "Wrist/Forearms", "Shoulders")
+        private val muscleGroupKa = listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი", "კისერი", "ტრაპეცია")
+        private val muscleGroupEn = listOf("Biceps", "Triceps", "Chest", "Back", "Abs", "Legs", "Wrist/Forearms", "Shoulders", "Neck", "Trapezius")
 
         val muscleGroup: List<String>
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) muscleGroupKa else muscleGroupEn
