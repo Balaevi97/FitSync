@@ -237,8 +237,8 @@ import java.util.Date
         val selectDay: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "აირჩიე დღე" else "Select Day"
 
-        private val muscleGroupKa = listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი", "მაჯა/წინამკლავი", "მხარი")
-        private val muscleGroupEn = listOf("Biceps", "Triceps", "Chest", "Back", "Abs", "Legs", "Wrist/Forearms", "Shoulders")
+        private val muscleGroupKa = listOf("ბიცეფსი", "ტრიცეფსი", "მკერდი", "ზურგი", "მუცელი", "ფეხი/წვივი", "მაჯა/წინამკლავი", "მხარი", "კისერი", "ტრაპეცია", "კარდიო")
+        private val muscleGroupEn = listOf("Biceps", "Triceps", "Chest", "Back", "Abs", "Legs/Calf", "Wrist/Forearms", "Shoulders", "Neck", "Trapezius", "Cardio")
 
         val muscleGroup: List<String>
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) muscleGroupKa else muscleGroupEn
@@ -247,6 +247,9 @@ import java.util.Date
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კომენტარი" else "Comment"
         val muscleGroupLabel: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "კუნთის ჯგუფი" else "Muscle Group"
+
+        val allMuscleGroups: String
+            get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "ყველა" else "All"
 
         val water: String
             get() = if (LanguageConfig.currentLanguage == AppLanguage.GEORGIAN) "წყალი" else "Water"
